@@ -5,7 +5,7 @@ import io
 import os
 import time
 
-from PIL import Image
+from PIL import Image, ImageOps
 from ultralytics import YOLO
 
 CARPETA = os.path.dirname(os.path.abspath(__file__))
@@ -34,6 +34,9 @@ def detectar(imagen_bytes):
     # Si los bytes no son una imagen de verdad, Pillow lanza un error y aviso con ValueError.
     try:
         imagen = Image.open(io.BytesIO(imagen_bytes))
+        # Las fotos del móvil guardan el giro en los datos EXIF: lo aplico para que el modelo
+        # vea la foto igual que se ve en el navegador (si no, las cajas saldrían descolocadas)
+        imagen = ImageOps.exif_transpose(imagen)
         imagen = imagen.convert("RGB")  # por si viene en PNG con transparencia o en escala de grises
     except Exception:
         raise ValueError("El archivo no es una imagen válida")
