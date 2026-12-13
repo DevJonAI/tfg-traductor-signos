@@ -215,6 +215,22 @@ def historial(usuario=Depends(usuario_actual)):
     return [dict(fila) for fila in filas]
 
 
+@app.delete("/api/traducciones/{id}")
+def borrar_traduccion(id: int, usuario=Depends(usuario_actual)):
+    conexion = database.obtener_conexion()
+    # Pongo también usuario_id en el WHERE: así nadie puede borrar traducciones de otro usuario
+    cursor = conexion.execute(
+        "DELETE FROM traducciones WHERE id = ? AND usuario_id = ?", (id, usuario["id"])
+    )
+    conexion.commit()
+    borradas = cursor.rowcount
+    conexion.close()
+
+    if borradas == 0:
+        raise HTTPException(status_code=404, detail="Esa traducción no existe o no es tuya")
+    return {"mensaje": "Traducción borrada"}
+
+
 # ---------- Frontend ----------
 # Lo monto al final para que las rutas /api/... tengan prioridad.
 # html=True hace que al entrar en "/" se sirva index.html automáticamente.
