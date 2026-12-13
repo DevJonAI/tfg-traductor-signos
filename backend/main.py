@@ -35,6 +35,11 @@ class DatosRegistro(BaseModel):
     password: str
 
 
+class DatosLogin(BaseModel):
+    email: str
+    password: str
+
+
 # ---------- Funciones de ayuda para contraseñas y tokens ----------
 
 def hashear_password(password, salt=None):
@@ -46,6 +51,12 @@ def hashear_password(password, salt=None):
     hash_bytes = hashlib.pbkdf2_hmac("sha256", password.encode(), salt.encode(), 100_000)
     # Guardo el salt y el hash juntos separados por "$" para poder comprobarlo en el login
     return salt + "$" + hash_bytes.hex()
+
+
+def comprobar_password(password, password_guardado):
+    # Saco el salt que guardé, vuelvo a calcular el hash con él y comparo
+    salt = password_guardado.split("$")[0]
+    return secrets.compare_digest(hashear_password(password, salt), password_guardado)
 
 
 # ---------- Rutas públicas ----------
@@ -109,6 +120,28 @@ def registro(datos: DatosRegistro):
     conexion.close()
 
     return {"id": nuevo_id, "nombre": nombre, "email": email}
+
+
+@app.post("/api/login")
+def login(datos: DatosLogin):
+    email = datos.email.strip().lower()
+
+    conexion = database.obtener_conexion()
+    usuario = conexion.execute("SELECT * FROM usuarios WHERE email = ?", (email,)).fetchone()
+
+    # Doy el mismo mensaje si el email no existe o si la contraseña está mal,
+    # así no le digo a nadie qué emails están registrados
+    if usuario is None or not comprobar_password(datos.password, usuario["password_hash"]):
+        conexion.close()
+        raise HTTPException(status_code=401, detail="Email o contraseña incorrectos")
+
+    # Genero un token aleatorio nuevo y lo guardo en el usuario
+    token = secrets.token_hex(32)
+    conexion.execute("UPDATE usuarios SET token = ? WHERE id = ?", (token, usuario["id"]))
+    conexion.commit()
+    conexion.close()
+
+    return {"token": token, "nombre": usuario["nombre"]}
 
 
 # ---------- Frontend ----------
