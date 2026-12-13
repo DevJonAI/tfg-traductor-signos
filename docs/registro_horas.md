@@ -3,3 +3,4 @@
 | Fecha | Fase | Qué he hecho | Horas |
 |---|---|---|---|
 | 2026-12-13 | 0 | Entorno, repo y CLAUDE.md | 1,5 |
+| 2026-12-13 | 1 | Colab: dependencias, dataset, revisión de clases y Grid Search | 1,5 |

@@ -10,3 +10,8 @@
 
 ## Entorno de entrenamiento
 - Google Colab, GPU Tesla T4. Ultralytics 8.4.236 · PyTorch 2.14.1 · Semilla 42.
+
+## Grid Search (YOLOv8n, 5 épocas, SGD, imgsz 640, semilla 42)
+- Tiempos: exp_lr0.01_b16 = 5,2 min · exp_lr0.001_b16 = 5,0 min · exp_lr0.01_b32 = 4,7 min
+- Velocidad medida por Ultralytics (validación): 0,6 ms preproceso · 2,5 ms inferencia · 1,1 ms postproceso por imagen
+- Resultados guardados en Google Drive: TFG_signos/runs/
