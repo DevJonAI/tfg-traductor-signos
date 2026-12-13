@@ -200,6 +200,21 @@ def guardar_traduccion(datos: DatosTraduccion, usuario=Depends(usuario_actual)):
     }
 
 
+@app.get("/api/historial")
+def historial(usuario=Depends(usuario_actual)):
+    # Solo saco las traducciones del usuario del token, de la más nueva a la más antigua
+    conexion = database.obtener_conexion()
+    filas = conexion.execute(
+        "SELECT id, texto, origen, num_letras, confianza_media, fecha FROM traducciones "
+        "WHERE usuario_id = ? ORDER BY fecha DESC, id DESC",
+        (usuario["id"],),
+    ).fetchall()
+    conexion.close()
+
+    # Convierto cada fila en un diccionario para que FastAPI lo devuelva como JSON
+    return [dict(fila) for fila in filas]
+
+
 # ---------- Frontend ----------
 # Lo monto al final para que las rutas /api/... tengan prioridad.
 # html=True hace que al entrar en "/" se sirva index.html automáticamente.
