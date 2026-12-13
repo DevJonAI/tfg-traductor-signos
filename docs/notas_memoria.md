@@ -15,3 +15,20 @@
 - Tiempos: exp_lr0.01_b16 = 5,2 min · exp_lr0.001_b16 = 5,0 min · exp_lr0.01_b32 = 4,7 min
 - Velocidad medida por Ultralytics (validación): 0,6 ms preproceso · 2,5 ms inferencia · 1,1 ms postproceso por imagen
 - Resultados guardados en Google Drive: TFG_signos/runs/
+- Gráficas de pérdida: en train las 3 bajan parecido (~0,40 al final). En val, lr0.001_b16 es la única estable (~0,55); las de lr0.01 dan picos (b32 llega a 3,0 en la época 3) -> lr alto con pocas épocas = aprendizaje inestable y peor generalización.
+
+### Resultados Grid Search (última época)
+| Experimento | lr0 | batch | P | R | F1 | mAP50 | mAP50-95 | min |
+|---|---|---|---|---|---|---|---|---|
+| exp_lr0.01_b16 | 0,01 | 16 | 0,318 | 0,321 | 0,320 | 0,267 | 0,165 | 5,2 |
+| exp_lr0.001_b16 | 0,001 | 16 | 0,377 | 0,157 | 0,221 | 0,192 | 0,158 | 5,0 |
+| exp_lr0.01_b32 | 0,01 | 32 | 0,237 | 0,282 | 0,258 | 0,269 | 0,158 | 4,7 |
+- Ganadora por F1: exp_lr0.01_b16 (también mejor mAP50-95). lr0.001 es estable pero lento (recall 0,157).
+- Métricas bajas porque 5 épocas no bastan para 26 clases: el Grid Search sirve para comparar, no como modelo final.
+- Decisión: reentrenar la ganadora con 50 épocas y patience=10 (early stopping) -> modelo_final.
+
+## Evaluación test y rendimiento
+- Latencia (GPU T4, 72 imágenes de test, con 5 de calentamiento): media 17,7 ms (mín 10,0 / máx 43,5) -> 56,3 FPS. Tiempo real de sobra (>25-30 FPS). En el servidor con CPU habrá que volver a medir.
+- Matriz de confusión (test): diagonal casi entera a 1,00. Los errores son entre letras de puño cerrado (M y N como A, S como T), signos muy parecidos en ASL.
+- L y E sin ejemplos en test. Test pequeño (72 imágenes, 2-4 por letra): un fallo ya pesa 0,25-0,33 -> ponerlo como limitación.
+- TEST (72 imágenes): P 0,719 · R 0,791 · F1 0,753 · mAP50 0,903 · mAP50-95 0,783. Muy parecido a validación (F1 0,792 / mAP50 0,891) -> no hay sobreajuste, generaliza bien.
