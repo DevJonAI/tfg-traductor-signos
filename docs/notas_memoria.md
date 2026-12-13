@@ -32,3 +32,10 @@
 - Matriz de confusión (test): diagonal casi entera a 1,00. Los errores son entre letras de puño cerrado (M y N como A, S como T), signos muy parecidos en ASL.
 - L y E sin ejemplos en test. Test pequeño (72 imágenes, 2-4 por letra): un fallo ya pesa 0,25-0,33 -> ponerlo como limitación.
 - TEST (72 imágenes): P 0,719 · R 0,791 · F1 0,753 · mAP50 0,903 · mAP50-95 0,783. Muy parecido a validación (F1 0,792 / mAP50 0,891) -> no hay sobreajuste, generaliza bien.
+
+## Pruebas de usabilidad (13/12, móvil por túnel HTTPS de Cloudflare)
+- La detección funciona de extremo a extremo (detectó una F), pero era difícil de usar.
+- Problemas: vista de cámara frontal sin espejo (confunde al colocar la mano); no se veía qué letra detectaba el modelo en cada momento; 10 frames seguidos para aceptar una letra era demasiado.
+- Cambios: modo espejo, botón para cambiar de cámara, indicador de letra actual con barra de progreso, y frames para aceptar de 10 a 6.
+- Consejos de uso: mano derecha, a 30-40 cm, palma hacia la cámara, buena luz y fondo liso.
+- Para probar la cámara en el móvil hace falta HTTPS: uso cloudflared tunnel --url http://localhost:8000
