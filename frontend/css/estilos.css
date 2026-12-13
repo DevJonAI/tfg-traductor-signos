@@ -274,12 +274,6 @@ button:disabled {
     left: 0;
 }
 
-/* Cámara frontal: le doy la vuelta al vídeo para que se vea como un espejo.
-   Solo cambia lo que se VE: el frame que mando al servidor sale del vídeo original. */
-.camara video.espejo {
-    transform: scaleX(-1);
-}
-
 /* Botones de la cámara: Activar/Parar y Cambiar cámara, uno al lado del otro */
 .botones-camara {
     display: grid;
@@ -336,6 +330,11 @@ button:disabled {
 /* Cuando la letra ya se ha añadido, la barra se pone verde */
 .barra-relleno.completa {
     background: var(--color-exito);
+}
+
+.indicador-confianza {
+    font-weight: bold;
+    margin: 0 0 0.35rem;
 }
 
 .indicador .letra-actual {

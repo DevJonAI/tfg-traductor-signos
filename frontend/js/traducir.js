@@ -14,9 +14,8 @@ const INTERVALO_MS = 300;
 // Recibe el contexto de un canvas y la lista de detecciones que devuelve /api/detectar.
 // Las coordenadas de las cajas vienen en píxeles de la imagen enviada, y el canvas tiene
 // ese mismo tamaño, así que puedo dibujarlas tal cual.
-// Si espejo es true (vídeo de la cámara frontal volteado con CSS), volteo solo la x de
-// cada caja. No volteo el canvas entero porque entonces el texto saldría al revés.
-function dibujarCajas(ctx, detecciones, espejo = false) {
+// (En la webcam antes las paso a coordenadas de pantalla con recolocarCajas)
+function dibujarCajas(ctx, detecciones) {
     // El grosor y la letra dependen del tamaño de la imagen, para que se vean igual en todas
     const grosor = Math.max(2, Math.round(ctx.canvas.width / 200));
     const tamanoLetra = Math.max(16, Math.round(ctx.canvas.width / 25));
@@ -24,17 +23,7 @@ function dibujarCajas(ctx, detecciones, espejo = false) {
     ctx.font = "bold " + tamanoLetra + "px sans-serif";
 
     for (const deteccion of detecciones) {
-        let [x1, y1, x2, y2] = deteccion.caja;
-        if (espejo) {
-            // En un espejo, lo que está a 100 px del borde izquierdo pasa a estar a 100 px
-            // del borde derecho: x nueva = ancho - x. Al voltear, la izquierda de la caja
-            // pasa a ser la antigua derecha, por eso el nuevo x1 sale de x2 y al revés.
-            const ancho = ctx.canvas.width;
-            const nuevoX1 = ancho - x2;
-            const nuevoX2 = ancho - x1;
-            x1 = nuevoX1;
-            x2 = nuevoX2;
-        }
+        const [x1, y1, x2, y2] = deteccion.caja;
         const etiqueta = deteccion.letra + " " + Math.round(deteccion.confianza * 100) + "%";
 
         // El rectángulo de la caja
@@ -71,6 +60,7 @@ const textoTraducido = document.getElementById("texto-traducido");
 const letraActual = document.getElementById("letra-actual");
 const indicadorLetra = document.getElementById("indicador-letra");
 const barraRelleno = document.getElementById("barra-relleno");
+const indicadorConfianza = document.getElementById("indicador-confianza");
 const botonCambiarCamara = document.getElementById("boton-cambiar-camara");
 const botonEspacio = document.getElementById("boton-espacio");
 const botonBorrar = document.getElementById("boton-borrar");
@@ -88,15 +78,69 @@ let esperandoRespuesta = false; // true mientras el servidor no ha contestado al
 // En el ordenador solo hay una webcam y el navegador usa esa sin más.
 let modoCamara = "user";
 
-// La vista va en espejo solo con la cámara frontal, como cuando te miras en un espejo
-function hayEspejo() {
-    return modoCamara === "user";
+// ---------- Recuadro guía ----------
+// En las fotos del dataset la mano ocupa casi toda la imagen, pero en la webcam sale pequeña
+// y con mucho fondo, y así el modelo casi no detecta nada. Por eso pinto un cuadrado en el
+// centro del vídeo, le pido al usuario que ponga la mano ahí y SOLO mando ese trozo.
+const TAMANO_RECUADRO = 0.7;  // el lado del cuadrado es el 70 % del lado más corto del vídeo
+const LADO_ENVIO = 640;       // el recorte lo mando a 640x640, el tamaño con el que entrené
+
+// Calculo dónde está el cuadrado (en píxeles del vídeo) a partir del tamaño del vídeo
+function calcularRecuadro() {
+    const ancho = video.videoWidth;
+    const alto = video.videoHeight;
+    const lado = Math.round(Math.min(ancho, alto) * TAMANO_RECUADRO);
+    return {
+        x: Math.round((ancho - lado) / 2),  // centrado en horizontal
+        y: Math.round((alto - lado) / 2),   // centrado en vertical
+        lado: lado,
+    };
+}
+
+// Pinto el cuadrado guía (discontinuo y blanco) con el texto "Pon la mano aquí"
+function dibujarRecuadro(ctx, recuadro) {
+    const tamanoLetra = Math.max(16, Math.round(recuadro.lado / 14));
+    ctx.setLineDash([12, 8]);
+    ctx.lineWidth = Math.max(2, Math.round(ctx.canvas.width / 250));
+    ctx.strokeStyle = "#ffffff";
+    ctx.strokeRect(recuadro.x, recuadro.y, recuadro.lado, recuadro.lado);
+    ctx.setLineDash([]);  // lo vuelvo a dejar continuo para las cajas
+
+    ctx.font = "bold " + tamanoLetra + "px sans-serif";
+    ctx.fillStyle = "#ffffff";
+    ctx.textAlign = "center";
+    ctx.fillText("Pon la mano aquí", recuadro.x + recuadro.lado / 2, recuadro.y + tamanoLetra + 8);
+    ctx.textAlign = "left";  // lo dejo como estaba para las etiquetas de las cajas
+}
+
+// Las cajas que devuelve el servidor están en coordenadas del recorte de 640x640.
+// Para dibujarlas sobre el vídeo hago dos cosas:
+//  1. Escalo: el recorte medía "lado" píxeles y lo mandé a 640, así que multiplico por lado/640.
+//  2. Sumo la posición del recuadro: la esquina (0,0) del recorte es la (x,y) del recuadro.
+function recolocarCajas(detecciones, recuadro) {
+    const escala = recuadro.lado / LADO_ENVIO;
+    const recolocadas = [];
+    for (const deteccion of detecciones) {
+        const [x1, y1, x2, y2] = deteccion.caja;
+        recolocadas.push({
+            letra: deteccion.letra,
+            confianza: deteccion.confianza,
+            caja: [
+                recuadro.x + x1 * escala,
+                recuadro.y + y1 * escala,
+                recuadro.x + x2 * escala,
+                recuadro.y + y2 * escala,
+            ],
+        });
+    }
+    return recolocadas;
 }
 
 // Para la formación de palabras
 let ultimaLetra = null;  // la letra que estoy viendo ahora
 let repeticiones = 0;    // cuántos frames seguidos llevo viéndola
 let sumaConfianza = 0;   // suma de sus confianzas (para sacar la media de esos frames)
+let confianzaActual = null; // la confianza de la letra en el último frame (para el indicador)
 
 // El texto que llevo formado y la confianza de cada letra (para la confianza media)
 let texto = "";
@@ -121,8 +165,6 @@ async function encenderCamara() {
     }
 
     video.srcObject = camara;
-    // La clase "espejo" voltea el vídeo con CSS (transform: scaleX(-1))
-    video.classList.toggle("espejo", hayEspejo());
     await video.play();
 
     mostrarMensaje(mensajeWebcam, "", "");
@@ -156,18 +198,26 @@ async function detectarFrame() {
     }
     esperandoRespuesta = true;
 
-    // Los dos canvas tienen que medir lo mismo que el vídeo para que las cajas cuadren.
-    // Lo compruebo en cada frame porque la webcam a veces tarda en dar su tamaño real.
-    if (lienzoCaptura.width !== video.videoWidth || lienzoCaptura.height !== video.videoHeight) {
+    // El canvas de las cajas tiene que medir lo mismo que el vídeo para que cuadren.
+    // Lo compruebo en cada frame porque la webcam a veces tarda en dar su tamaño real
+    // (y al cambiar de cámara el tamaño puede ser otro).
+    if (lienzoCajas.width !== video.videoWidth || lienzoCajas.height !== video.videoHeight) {
         lienzoCajas.width = video.videoWidth;
         lienzoCajas.height = video.videoHeight;
-        lienzoCaptura.width = video.videoWidth;
-        lienzoCaptura.height = video.videoHeight;
     }
 
-    // Copio el frame actual del vídeo al canvas oculto y lo convierto en un JPEG
-    lienzoCaptura.getContext("2d").drawImage(video, 0, 0, lienzoCaptura.width, lienzoCaptura.height);
-    const jpeg = await new Promise((resolver) => lienzoCaptura.toBlob(resolver, "image/jpeg", 0.8));
+    // Recorto SOLO el recuadro guía y lo estiro a 640x640 en el canvas oculto.
+    // drawImage(origen, x, y, ancho, alto, destinoX, destinoY, destinoAncho, destinoAlto):
+    // los 4 primeros números dicen qué trozo del vídeo cojo y los 4 últimos dónde lo pinto.
+    const recuadro = calcularRecuadro();
+    lienzoCaptura.width = LADO_ENVIO;
+    lienzoCaptura.height = LADO_ENVIO;
+    lienzoCaptura.getContext("2d").drawImage(
+        video,
+        recuadro.x, recuadro.y, recuadro.lado, recuadro.lado,
+        0, 0, LADO_ENVIO, LADO_ENVIO
+    );
+    const jpeg = await new Promise((resolver) => lienzoCaptura.toBlob(resolver, "image/jpeg", 0.9));
 
     const formulario = new FormData();
     formulario.append("imagen", jpeg, "frame.jpg");
@@ -183,9 +233,8 @@ async function detectarFrame() {
         estadoWebcam.textContent = "Modelo: " + datos.tiempo_ms + " ms · Total (ida y vuelta): " + total + " ms";
 
         ctxCajas.clearRect(0, 0, lienzoCajas.width, lienzoCajas.height);
-        // El frame que he enviado NO va en espejo (sale del vídeo original), así que las cajas
-        // vienen en coordenadas normales y las volteo al dibujarlas si la vista va en espejo
-        dibujarCajas(ctxCajas, datos.detecciones, hayEspejo());
+        dibujarRecuadro(ctxCajas, recuadro);
+        dibujarCajas(ctxCajas, recolocarCajas(datos.detecciones, recuadro));
         // El servidor las devuelve ordenadas por confianza: la primera es la más probable
         procesarLetra(datos.detecciones[0]);
     } catch (error) {
@@ -200,15 +249,19 @@ function reiniciarRacha() {
     ultimaLetra = null;
     repeticiones = 0;
     sumaConfianza = 0;
+    confianzaActual = null;
     pintarIndicador();
 }
 
-// Pinto la letra en grande y lleno la barra según los frames que llevo de esa letra
+// Pinto la letra en grande, su confianza en este frame y lleno la barra según
+// los frames que llevo de esa letra
 function pintarIndicador() {
     if (ultimaLetra === null) {
         indicadorLetra.textContent = "–";
+        indicadorConfianza.textContent = "Confianza: –";
     } else {
         indicadorLetra.textContent = ultimaLetra;
+        indicadorConfianza.textContent = "Confianza: " + porcentaje(confianzaActual);
     }
     // Math.min para que la barra no pase del 100 % si sigo haciendo la letra
     const progreso = Math.min(repeticiones, FRAMES_PARA_ACEPTAR) / FRAMES_PARA_ACEPTAR;
@@ -233,6 +286,7 @@ function procesarLetra(deteccion) {
         repeticiones = 1;
         sumaConfianza = deteccion.confianza;
     }
+    confianzaActual = deteccion.confianza;
 
     // Uso === y no >= para añadirla UNA sola vez aunque siga haciendo la misma letra.
     // Para repetir una letra (por ejemplo "LL") hay que quitar la mano un momento.

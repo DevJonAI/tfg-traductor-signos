@@ -250,3 +250,106 @@ Con 10 frames (unos 3 segundos) en el móvil se hacía muy lento y cansado. Con 
 segundos) sigue filtrando los errores de 1 o 2 frames que salen mientras cambio de una letra a
 otra, que es para lo que sirve la regla. Lo tengo en la constante `FRAMES_PARA_ACEPTAR` para
 poder ajustarlo en un solo sitio si en las pruebas veo que hace falta.
+
+---
+
+## Segunda prueba en el móvil: recuadro guía y recorte (R05F01 + R02F01)
+
+Con los cambios anteriores la webcam era cómoda, pero **casi no detectaba nada**. El motivo:
+en las fotos del dataset con las que entrené, **la mano ocupa casi toda la imagen**. En la
+webcam, en cambio, la mano sale pequeña y con mucho fondo (la habitación, la cara, etc.).
+Además, YOLO reduce la imagen entera a 640 px, así que una mano pequeña se queda en muy pocos
+píxeles. El modelo está viendo algo muy distinto de lo que aprendió.
+
+### Qué he cambiado
+
+1. **Quito el modo espejo.** El vídeo se ve tal cual con cualquier cámara y he borrado el código
+   que daba la vuelta a las cajas. *Esto deshace el punto 1 de la sección anterior.* Así el
+   recorte y las cajas son más fáciles de explicar: no hay que voltear nada.
+2. **Recuadro guía.** Encima del vídeo pinto un cuadrado blanco discontinuo, centrado, cuyo
+   lado es el **70 % del lado más corto** del vídeo, con el texto "Pon la mano aquí".
+3. **Solo envío el recuadro.** Al capturar el frame recorto ese cuadrado, lo estiro a
+   **640x640** y lo mando como JPEG de calidad 0.9 (antes 0.8, porque ahora la imagen es más
+   pequeña y quiero que los dedos se vean nítidos).
+4. **Confianza mínima 0.25** (antes 0.5), en la constante `CONFIANZA_MINIMA` de
+   `backend/detector.py`. 0.25 es el valor por defecto de YOLO.
+5. **El indicador muestra también la confianza** de la letra en el frame actual ("Confianza: 87 %").
+
+### ¿Por qué recorto el recuadro?
+
+Para que **la mano le llegue al modelo grande, como en el entrenamiento**. Si la mano ocupa
+casi todo el cuadrado y solo mando el cuadrado, el modelo recibe una imagen muy parecida a las
+del dataset: la mano grande y casi sin fondo. Además, lo mando a 640x640, que es el tamaño con
+el que entrené, así que YOLO no tiene que reducirla y la mano conserva todo el detalle.
+
+Es más fácil de explicar que cualquier alternativa (por ejemplo, detectar primero dónde está
+la mano con otro modelo): **le pido al usuario que ponga la mano en un sitio fijo** y solo miro
+ahí.
+
+### ¿Por qué bajo la confianza mínima a 0.25?
+
+Con la webcam las condiciones (luz, cámara, fondo) no son las del dataset, y el modelo da
+confianzas más bajas aunque acierte la letra. Con 0.5 se descartaban muchas detecciones
+buenas. Bajarla a 0.25 deja pasar algún error más, pero **la regla de los 6 frames seguidos lo
+filtra**: una letra equivocada difícilmente sale 6 veces seguidas. Y ahora el % se ve en el
+indicador, así que puedo comprobar con qué seguridad detecta cada letra.
+
+### Cómo recoloco las cajas (lo más importante de explicar)
+
+El servidor me devuelve las cajas en coordenadas del **recorte de 640x640**, pero yo las
+dibujo encima del **vídeo entero**. La función `recolocarCajas()` hace dos pasos con cada
+coordenada:
+
+1. **Escalar:** el recuadro medía `lado` píxeles en el vídeo (por ejemplo 336 en un vídeo de
+   640x480, porque 480 × 0,7 = 336) y lo estiré a 640. Para deshacerlo multiplico por
+   `lado / 640`.
+2. **Desplazar:** la esquina (0, 0) del recorte es la esquina (x, y) del recuadro en el vídeo,
+   así que le sumo `x` a las coordenadas horizontales e `y` a las verticales.
+
+Ejemplo con un vídeo de 640x480: el recuadro es `x = 152, y = 72, lado = 336`. Si el servidor
+dice que la mano empieza en x = 320 del recorte, en el vídeo es `152 + 320 × 336/640 = 152 + 168 = 320`.
+
+El recorte lo hago con la versión de 9 parámetros de `drawImage`:
+`drawImage(video, x, y, lado, lado, 0, 0, 640, 640)`. Los cuatro primeros números dicen **qué
+trozo del vídeo cojo** y los cuatro últimos **dónde y a qué tamaño lo pinto** en el canvas oculto.
+
+### Archivos que he tocado
+
+| Archivo | Cambio |
+|---|---|
+| `frontend/js/traducir.js` | Quito el espejo. Nuevas constantes `TAMANO_RECUADRO = 0.7` y `LADO_ENVIO = 640`, y funciones `calcularRecuadro()`, `dibujarRecuadro()` y `recolocarCajas()`. `detectarFrame()` recorta el recuadro y lo envía a 640x640 con calidad 0.9. El indicador muestra la confianza. |
+| `frontend/index.html` | Línea "Confianza: –" en el indicador. |
+| `frontend/css/estilos.css` | Quito la clase `.espejo` y añado el estilo de la línea de confianza. |
+| `backend/detector.py` | `CONFIANZA_MINIMA = 0.25` con su comentario. |
+
+La pestaña **Subir imagen** no cambia: ahí se envía la foto entera, porque en una foto
+normalmente ya encuadro yo la mano.
+
+### Cómo probarlo
+
+1. Recargo **http://localhost:8000** (el servidor con `--reload` ya ha cogido el cambio de
+   `detector.py`) y activo la cámara.
+2. Tiene que salir el cuadrado blanco discontinuo en el centro con "Pon la mano aquí", y el
+   vídeo **sin** efecto espejo.
+3. Pongo la mano dentro del cuadrado, ocupándolo casi entero: la caja verde tiene que quedar
+   encima de la mano (dentro del cuadrado), no desplazada ni más pequeña.
+4. En el indicador sale la letra, "Confianza: xx %" y la barra se llena hasta 6/6.
+5. Si saco la mano del cuadrado, aunque siga en el vídeo, **no** debe detectarla.
+6. En el móvil, pruebo con las dos cámaras: el cuadrado sigue centrado y las cajas cuadran
+   también con el vídeo en vertical.
+
+### 2 preguntas más que me pueden hacer
+
+**¿Por qué tu aplicación solo mira dentro de un cuadrado y no en todo el vídeo?**
+Porque el modelo lo entrené con fotos en las que la mano ocupa casi toda la imagen. En la
+webcam la mano salía pequeña y con mucho fondo, y casi no detectaba nada. Recortando el
+cuadrado y mandándolo a 640x640, la mano llega grande, como en el entrenamiento. Es una
+forma sencilla de adaptar la entrada a lo que el modelo sabe hacer, sin tener que
+reentrenarlo.
+
+**¿Bajar la confianza a 0.25 no hace que se cuelen letras equivocadas?**
+En un frame suelto, sí puede pasar. Pero para añadir una letra al texto tiene que salir la
+misma 6 frames seguidos, y un error casual no suele repetirse tanto. Con 0.5, en cambio, el
+modelo descartaba letras correctas porque con la webcam da confianzas más bajas que con las
+fotos del dataset. Además, el indicador enseña el %, así que puedo ver en directo con qué
+seguridad detecta cada letra.
