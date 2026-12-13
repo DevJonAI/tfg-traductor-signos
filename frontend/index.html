@@ -3,11 +3,65 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Traductor de signos</title>
+    <title>Traducir · Traductor de signos</title>
+    <link rel="stylesheet" href="css/estilos.css">
 </head>
 <body>
-    <!-- Página provisional: el frontend de verdad lo hago en la siguiente fase -->
-    <h1>Traductor de lenguaje de signos</h1>
-    <p>El backend está funcionando. Puedes probar la API en <a href="/docs">/docs</a>.</p>
+    <header class="menu">
+        <nav class="contenedor" aria-label="Menú principal">
+            <span class="menu-titulo">Traductor de signos</span>
+            <ul class="menu-enlaces">
+                <li><a href="index.html">Traducir</a></li>
+                <li><a href="historial.html">Historial</a></li>
+                <li><a href="cuenta.html">Cuenta</a></li>
+            </ul>
+            <span class="menu-usuario" id="menu-usuario"></span>
+        </nav>
+    </header>
+
+    <main class="contenedor">
+        <h1>Traducir</h1>
+
+        <!-- ===== Pestaña Webcam ===== -->
+        <section id="panel-webcam" role="tabpanel" aria-labelledby="pestana-webcam">
+            <div class="traductor">
+                <div>
+                    <!-- El vídeo y, encima, el canvas donde dibujo las cajas -->
+                    <div class="camara">
+                        <video id="video" playsinline muted></video>
+                        <canvas id="lienzo-cajas"></canvas>
+                        <p class="camara-aviso" id="aviso-camara">Pulsa «Activar cámara» y haz una letra con la mano delante de la webcam</p>
+                    </div>
+                    <button type="button" class="boton-ancho" id="boton-camara">Activar cámara</button>
+                    <p class="estado" id="estado-webcam" aria-live="polite"></p>
+                </div>
+
+                <div class="tarjeta">
+                    <h2>Texto</h2>
+                    <p class="texto-traducido" id="texto-traducido" aria-live="polite"></p>
+                    <p class="letra-actual" id="letra-actual"></p>
+
+                    <div class="botonera">
+                        <button type="button" class="boton-secundario" id="boton-espacio">Espacio</button>
+                        <button type="button" class="boton-secundario" id="boton-borrar">Borrar letra</button>
+                        <button type="button" class="boton-secundario" id="boton-limpiar">Limpiar</button>
+                        <button type="button" id="boton-guardar" hidden>Guardar traducción</button>
+                    </div>
+                    <p class="estado" id="aviso-sesion-webcam" hidden>
+                        <a href="cuenta.html">Inicia sesión</a> para guardar tus traducciones.
+                    </p>
+                </div>
+            </div>
+            <p class="mensaje" id="mensaje-webcam" role="alert" hidden></p>
+        </section>
+
+    </main>
+
+    <footer class="contenedor pie">
+        El modelo reconoce el alfabeto dactilológico ASL (A-Z) con una sola mano. Es un proyecto académico y puede equivocarse.
+    </footer>
+
+    <script src="js/comun.js"></script>
+    <script src="js/traducir.js"></script>
 </body>
 </html>
