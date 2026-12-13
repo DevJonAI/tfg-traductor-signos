@@ -39,3 +39,9 @@
 - Cambios: modo espejo, botón para cambiar de cámara, indicador de letra actual con barra de progreso, y frames para aceptar de 10 a 6.
 - Consejos de uso: mano derecha, a 30-40 cm, palma hacia la cámara, buena luz y fondo liso.
 - Para probar la cámara en el móvil hace falta HTTPS: uso cloudflared tunnel --url http://localhost:8000
+- Segundo ajuste: recuadro guía (70% del lado corto) y solo se envía ese recorte a 640x640, para que la mano llegue grande como en el dataset. Confianza mínima bajada de 0,5 a 0,25 (valor por defecto de YOLO). Espejo quitado a petición mía. La rotación EXIF de fotos de iPhone ya estaba resuelta (exif_transpose).
+
+## Problema de generalización (13/12)
+- Con el recuadro ya detecta letras en la webcam, pero se equivoca mucho con mi mano (ej.: sale 'YLYC' haciendo otras letras).
+- Causa: las métricas de test son del mismo dataset (mismas manos, luz y fondos). El dataset parece salir del ASL Letters de David Lee (1728 imágenes originales, aumentadas a ~4950) -> poca variedad.
+- Plan: 1) unir con un dataset ASL más grande y variado de Roboflow, 2) probar YOLOv8s, 3) crear un set de prueba propio (3 fotos por letra con mi mano) y medir el acierto antes/después.
