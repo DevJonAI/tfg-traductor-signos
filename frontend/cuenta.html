@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuenta · Traductor de signos</title>
+    <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+    <header class="menu">
+        <nav class="contenedor" aria-label="Menú principal">
+            <span class="menu-titulo">Traductor de signos</span>
+            <ul class="menu-enlaces">
+                <li><a href="index.html">Traducir</a></li>
+                <li><a href="historial.html">Historial</a></li>
+                <li><a href="cuenta.html">Cuenta</a></li>
+            </ul>
+            <span class="menu-usuario" id="menu-usuario"></span>
+        </nav>
+    </header>
+
+    <main class="contenedor">
+        <h1>Mi cuenta</h1>
+
+        <!-- Lo que veo si YA he iniciado sesión -->
+        <section class="tarjeta formulario-cuenta" id="zona-sesion" hidden>
+            <h2>Sesión iniciada</h2>
+            <p>Has entrado como <strong id="nombre-usuario"></strong>.</p>
+            <button type="button" class="boton-peligro" id="boton-cerrar">Cerrar sesión</button>
+        </section>
+
+        <!-- Lo que veo si NO he iniciado sesión: dos pestañas -->
+        <section class="formulario-cuenta" id="zona-formularios" hidden>
+            <div class="pestanas" role="tablist">
+                <button type="button" role="tab" id="pestana-login" aria-selected="true" aria-controls="form-login">Iniciar sesión</button>
+                <button type="button" role="tab" id="pestana-registro" aria-selected="false" aria-controls="form-registro">Crear cuenta</button>
+            </div>
+
+            <p class="mensaje" id="mensaje" role="alert" hidden></p>
+
+            <form class="tarjeta" id="form-login">
+                <h2>Iniciar sesión</h2>
+                <div class="campo">
+                    <label for="login-email">Email</label>
+                    <input type="email" id="login-email" autocomplete="email" required>
+                </div>
+                <div class="campo">
+                    <label for="login-password">Contraseña</label>
+                    <input type="password" id="login-password" autocomplete="current-password" required>
+                </div>
+                <button type="submit">Entrar</button>
+            </form>
+
+            <form class="tarjeta" id="form-registro" hidden>
+                <h2>Crear cuenta</h2>
+                <div class="campo">
+                    <label for="registro-nombre">Nombre</label>
+                    <input type="text" id="registro-nombre" autocomplete="name" required>
+                </div>
+                <div class="campo">
+                    <label for="registro-email">Email</label>
+                    <input type="email" id="registro-email" autocomplete="email" required>
+                </div>
+                <div class="campo">
+                    <label for="registro-password">Contraseña (mínimo 6 caracteres)</label>
+                    <input type="password" id="registro-password" autocomplete="new-password" minlength="6" required>
+                </div>
+                <button type="submit">Crear cuenta</button>
+            </form>
+        </section>
+    </main>
+
+    <footer class="contenedor pie">
+        El modelo reconoce el alfabeto dactilológico ASL (A-Z) con una sola mano. Es un proyecto académico y puede equivocarse.
+    </footer>
+
+    <script src="js/comun.js"></script>
+    <script src="js/cuenta.js"></script>
+</body>
+</html>
