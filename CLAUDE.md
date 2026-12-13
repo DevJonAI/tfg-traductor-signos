@@ -39,7 +39,8 @@ guardar su historial de traducciones.
 - Contraseñas con hashlib.pbkdf2_hmac + salt (librería estándar). Token con secrets.token_hex.
 - Nunca subir claves: usar variables de entorno / .env.
 - Frontend responsive (móvil, tablet, escritorio) con CSS propio, mobile-first.
-- Formación de palabras: si la misma letra se detecta 10 frames seguidos, se añade al texto.
+- Formación de palabras: si la misma letra se detecta 6 frames seguidos, se añade al texto
+  (constante FRAMES_PARA_ACEPTAR al principio de frontend/js/traducir.js).
 - Cada vez que termines una tarea, dime qué archivos has tocado y cómo probarlo.
 - PRIORIDAD: que yo pueda entender y explicar todo ante un tribunal. Si hay dos formas
   de hacer algo, elige la más fácil de explicar aunque sea menos elegante.

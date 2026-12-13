@@ -159,3 +159,94 @@ a 375, 768 y 1280 px.
 En el historial creo los elementos con `document.createElement` y pongo el texto con
 `textContent`, nunca con `innerHTML`. Así, si alguien guardara `<script>…</script>` como texto,
 se vería literalmente en pantalla y no se ejecutaría.
+
+---
+
+## Cambios después de probarlo en el móvil (R05F01)
+
+Al probar la webcam desde el móvil, detectaba letras pero costaba mucho usarla. He cambiado
+cuatro cosas, todas en el frontend (el backend no se toca):
+
+1. **Modo espejo con la cámara frontal.** Antes el vídeo salía "al revés" (si movía la mano a
+   la derecha, en pantalla iba a la izquierda) y era muy difícil colocarla. Ahora, con la
+   cámara frontal, el vídeo se ve como un espejo normal. Con la trasera se ve tal cual.
+   *Esto sustituye la decisión anterior de "Vídeo sin efecto espejo".*
+2. **Botón «Cambiar cámara»** para pasar de la frontal a la trasera y al revés.
+3. **Indicador grande debajo del vídeo** con la letra que se está viendo ahora mismo y una
+   barra que se va llenando hasta que la letra se añade (y entonces se pone verde). Antes esto
+   era una línea de texto pequeña en la tarjeta de la derecha, y en el móvil quedaba debajo
+   del todo, fuera de la pantalla.
+4. **6 frames en vez de 10** para aceptar una letra (unos 2 segundos en vez de 3). El número
+   está en la constante `FRAMES_PARA_ACEPTAR` al principio de `traducir.js`, así lo puedo
+   ajustar en un solo sitio.
+
+### Archivos que he tocado
+
+| Archivo | Cambio |
+|---|---|
+| `frontend/index.html` | Indicador (letra grande + barra) debajo del vídeo y botón «Cambiar cámara» al lado de «Activar cámara». Quito la línea "Viendo «Y»" de la tarjeta del texto porque ahora va dentro del indicador. |
+| `frontend/css/estilos.css` | Clase `.espejo` (`transform: scaleX(-1)`), estilos del indicador y de la barra, y los dos botones de la cámara en dos columnas. |
+| `frontend/js/traducir.js` | Constante `FRAMES_PARA_ACEPTAR = 6`, variable `modoCamara`, `facingMode` en `getUserMedia`, parámetro `espejo` en `dibujarCajas()`, función `pintarIndicador()` y el botón de cambiar cámara. |
+| `CLAUDE.md` | La regla de formación de palabras pasa de 10 a 6 frames. |
+
+### Cómo funciona el espejo (lo más importante de explicar)
+
+Hay **tres cosas** distintas y solo volteo una de ellas:
+
+- **El vídeo que se ve**: lo volteo con CSS, `transform: scaleX(-1)`. Solo cambia cómo se
+  pinta en pantalla, los píxeles del vídeo siguen igual.
+- **El frame que mando al servidor**: **no** se voltea. Sale de `drawImage(video, ...)`, que
+  copia el vídeo original sin el CSS. Así el modelo recibe la imagen tal como la da la
+  cámara (que es como se entrenó: una L hecha con la mano derecha sigue siendo esa L).
+- **Las cajas**: el servidor me las devuelve en coordenadas de la imagen sin voltear, pero el
+  vídeo de debajo está volteado. Si las dibujara tal cual, la caja saldría en el lado
+  contrario a la mano. Así que, al dibujar, volteo la x de cada caja:
+  `x nueva = ancho − x`. Como al voltear la izquierda pasa a ser la derecha, el nuevo `x1`
+  sale de `x2` y el nuevo `x2` sale de `x1`. La `y` no cambia.
+
+¿Por qué no volteo también el canvas con CSS, que sería una línea? Porque entonces el texto de
+las etiquetas ("L 92%") también saldría en espejo y no se leería. Volteando solo las
+coordenadas, la caja cuadra con la mano y el texto se escribe normal.
+
+### Cómo cambio de cámara
+
+`getUserMedia` recibe `facingMode: "user"` (frontal) o `"environment"` (trasera). Lo paso sin
+`exact`, así que es una preferencia: en el ordenador, que solo tiene una webcam, la usa sin
+dar error. Una cámara ya abierta no se puede cambiar, así que el botón apaga la cámara
+(`apagarCamara()`) y la vuelve a encender pidiendo la otra. El espejo se activa solo cuando
+`modoCamara` es `"user"`: si miro a la cámara trasera, lo que veo no es un reflejo mío.
+
+### Cómo funciona la barra
+
+`pintarIndicador()` se llama en cada frame. Pone la letra en grande y calcula
+`progreso = repeticiones / FRAMES_PARA_ACEPTAR` (con `Math.min` para que no pase de 1), y le
+pongo al relleno de la barra `width = progreso × 100 %`. Cuando llega al 100 % le añado la
+clase `completa` y se pone verde. Si no se ve ninguna letra, `reiniciarRacha()` deja la barra
+vacía y la letra en "–".
+
+### Cómo probarlo
+
+1. Con el servidor arrancado, abro **http://localhost:8000** en el ordenador y activo la
+   cámara: el vídeo tiene que verse como un espejo (levanto la mano derecha y sale a la
+   derecha de la pantalla).
+2. Hago una letra: la caja verde tiene que quedar **encima de la mano** y el texto "L 92%" se
+   tiene que leer normal, no al revés.
+3. Debajo del vídeo, la letra sale en grande y la barra se llena en unos 2 segundos (6/6);
+   al llenarse se pone verde y la letra aparece en el texto.
+4. Si quito la mano, la barra se vacía y sale "–".
+5. En el móvil (hace falta https para la cámara): pulso **Cambiar cámara**. Con la trasera el
+   vídeo **no** va en espejo y las cajas siguen cuadrando. Vuelvo a pulsar y vuelve la frontal
+   en espejo.
+
+### 2 preguntas más que me pueden hacer
+
+**¿Si el vídeo va en espejo, el modelo recibe la mano al revés?**
+No. El espejo es solo CSS en el `<video>`. El frame lo saco con `drawImage`, que copia los
+píxeles originales del vídeo sin aplicar el CSS, así que al servidor le llega la imagen sin
+voltear. Lo único que volteo a mano son las coordenadas x de las cajas al dibujarlas.
+
+**¿Por qué has bajado de 10 a 6 frames? ¿No habrá más errores?**
+Con 10 frames (unos 3 segundos) en el móvil se hacía muy lento y cansado. Con 6 (unos 2
+segundos) sigue filtrando los errores de 1 o 2 frames que salen mientras cambio de una letra a
+otra, que es para lo que sirve la regla. Lo tengo en la constante `FRAMES_PARA_ACEPTAR` para
+poder ajustarlo en un solo sitio si en las pruebas veo que hace falta.

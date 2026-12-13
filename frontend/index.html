@@ -37,14 +37,24 @@
                         <canvas id="lienzo-cajas"></canvas>
                         <p class="camara-aviso" id="aviso-camara">Pulsa «Activar cámara» y haz una letra con la mano delante de la webcam</p>
                     </div>
-                    <button type="button" class="boton-ancho" id="boton-camara">Activar cámara</button>
+                    <!-- Indicador grande: la letra que veo ahora y cuánto falta para añadirla -->
+                    <div class="indicador">
+                        <span class="indicador-letra" id="indicador-letra">–</span>
+                        <div class="indicador-info">
+                            <div class="barra"><div class="barra-relleno" id="barra-relleno"></div></div>
+                            <p class="letra-actual" id="letra-actual"></p>
+                        </div>
+                    </div>
+                    <div class="botones-camara">
+                        <button type="button" id="boton-camara">Activar cámara</button>
+                        <button type="button" class="boton-secundario" id="boton-cambiar-camara">Cambiar cámara</button>
+                    </div>
                     <p class="estado" id="estado-webcam" aria-live="polite"></p>
                 </div>
 
                 <div class="tarjeta">
                     <h2>Texto</h2>
                     <p class="texto-traducido" id="texto-traducido" aria-live="polite"></p>
-                    <p class="letra-actual" id="letra-actual"></p>
 
                     <div class="botonera">
                         <button type="button" class="boton-secundario" id="boton-espacio">Espacio</button>

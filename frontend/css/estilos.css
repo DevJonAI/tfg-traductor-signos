@@ -274,6 +274,75 @@ button:disabled {
     left: 0;
 }
 
+/* Cámara frontal: le doy la vuelta al vídeo para que se vea como un espejo.
+   Solo cambia lo que se VE: el frame que mando al servidor sale del vídeo original. */
+.camara video.espejo {
+    transform: scaleX(-1);
+}
+
+/* Botones de la cámara: Activar/Parar y Cambiar cámara, uno al lado del otro */
+.botones-camara {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}
+
+/* Indicador de la letra actual: la letra en grande a la izquierda y la barra a la derecha */
+.indicador {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    background: var(--color-tarjeta);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio);
+}
+
+.indicador-letra {
+    flex: 0 0 4.5rem;
+    height: 4.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+    font-weight: bold;
+    color: #ffffff;
+    background: var(--color-principal);
+    border-radius: var(--radio);
+}
+
+.indicador-info {
+    flex: 1;
+    min-width: 0;
+}
+
+/* La barra de progreso: un fondo gris y dentro un relleno cuyo ancho cambio desde el JS */
+.barra {
+    height: 1.25rem;
+    background: #e3e6ec;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.barra-relleno {
+    width: 0;
+    height: 100%;
+    background: var(--color-principal);
+    transition: width 0.2s;
+}
+
+/* Cuando la letra ya se ha añadido, la barra se pone verde */
+.barra-relleno.completa {
+    background: var(--color-exito);
+}
+
+.indicador .letra-actual {
+    font-size: 1rem;
+    margin: 0.35rem 0 0;
+}
+
 .camara-aviso {
     position: absolute;
     inset: 0;

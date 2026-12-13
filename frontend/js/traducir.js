@@ -3,8 +3,10 @@
 //  - Webcam: cada 300 ms mando un frame al servidor, dibujo las cajas y voy formando el texto.
 //  - Subir imagen: mando una foto, la dibujo con sus cajas y puedo guardar la letra.
 
-// Si la misma letra sale 10 frames seguidos, la añado al texto
-const FRAMES_NECESARIOS = 10;
+// Cuántos frames seguidos tiene que salir la misma letra para añadirla al texto.
+// Con 6 frames y un frame cada 300 ms son unos 2 segundos con la mano quieta.
+// Lo tenía en 10, pero probándolo en el móvil se hacía demasiado lento.
+const FRAMES_PARA_ACEPTAR = 6;
 // Cada cuánto capturo un frame de la webcam (en milisegundos)
 const INTERVALO_MS = 300;
 
@@ -12,7 +14,9 @@ const INTERVALO_MS = 300;
 // Recibe el contexto de un canvas y la lista de detecciones que devuelve /api/detectar.
 // Las coordenadas de las cajas vienen en píxeles de la imagen enviada, y el canvas tiene
 // ese mismo tamaño, así que puedo dibujarlas tal cual.
-function dibujarCajas(ctx, detecciones) {
+// Si espejo es true (vídeo de la cámara frontal volteado con CSS), volteo solo la x de
+// cada caja. No volteo el canvas entero porque entonces el texto saldría al revés.
+function dibujarCajas(ctx, detecciones, espejo = false) {
     // El grosor y la letra dependen del tamaño de la imagen, para que se vean igual en todas
     const grosor = Math.max(2, Math.round(ctx.canvas.width / 200));
     const tamanoLetra = Math.max(16, Math.round(ctx.canvas.width / 25));
@@ -20,7 +24,17 @@ function dibujarCajas(ctx, detecciones) {
     ctx.font = "bold " + tamanoLetra + "px sans-serif";
 
     for (const deteccion of detecciones) {
-        const [x1, y1, x2, y2] = deteccion.caja;
+        let [x1, y1, x2, y2] = deteccion.caja;
+        if (espejo) {
+            // En un espejo, lo que está a 100 px del borde izquierdo pasa a estar a 100 px
+            // del borde derecho: x nueva = ancho - x. Al voltear, la izquierda de la caja
+            // pasa a ser la antigua derecha, por eso el nuevo x1 sale de x2 y al revés.
+            const ancho = ctx.canvas.width;
+            const nuevoX1 = ancho - x2;
+            const nuevoX2 = ancho - x1;
+            x1 = nuevoX1;
+            x2 = nuevoX2;
+        }
         const etiqueta = deteccion.letra + " " + Math.round(deteccion.confianza * 100) + "%";
 
         // El rectángulo de la caja
@@ -55,6 +69,9 @@ const botonCamara = document.getElementById("boton-camara");
 const estadoWebcam = document.getElementById("estado-webcam");
 const textoTraducido = document.getElementById("texto-traducido");
 const letraActual = document.getElementById("letra-actual");
+const indicadorLetra = document.getElementById("indicador-letra");
+const barraRelleno = document.getElementById("barra-relleno");
+const botonCambiarCamara = document.getElementById("boton-cambiar-camara");
 const botonEspacio = document.getElementById("boton-espacio");
 const botonBorrar = document.getElementById("boton-borrar");
 const botonLimpiar = document.getElementById("boton-limpiar");
@@ -67,6 +84,14 @@ const lienzoCaptura = document.createElement("canvas");
 let camara = null;              // el stream de la webcam (null si está apagada)
 let intervalo = null;           // el temporizador de setInterval
 let esperandoRespuesta = false; // true mientras el servidor no ha contestado al frame anterior
+// Qué cámara pido: "user" es la frontal (la de los selfis) y "environment" la trasera.
+// En el ordenador solo hay una webcam y el navegador usa esa sin más.
+let modoCamara = "user";
+
+// La vista va en espejo solo con la cámara frontal, como cuando te miras en un espejo
+function hayEspejo() {
+    return modoCamara === "user";
+}
 
 // Para la formación de palabras
 let ultimaLetra = null;  // la letra que estoy viendo ahora
@@ -86,7 +111,8 @@ async function encenderCamara() {
 
     try {
         camara = await navigator.mediaDevices.getUserMedia({
-            video: { width: { ideal: 640 }, height: { ideal: 480 } },
+            // facingMode así (sin "exact") es una preferencia: si no hay esa cámara, usa otra
+            video: { facingMode: modoCamara, width: { ideal: 640 }, height: { ideal: 480 } },
             audio: false,
         });
     } catch (error) {
@@ -95,6 +121,8 @@ async function encenderCamara() {
     }
 
     video.srcObject = camara;
+    // La clase "espejo" voltea el vídeo con CSS (transform: scaleX(-1))
+    video.classList.toggle("espejo", hayEspejo());
     await video.play();
 
     mostrarMensaje(mensajeWebcam, "", "");
@@ -155,7 +183,9 @@ async function detectarFrame() {
         estadoWebcam.textContent = "Modelo: " + datos.tiempo_ms + " ms · Total (ida y vuelta): " + total + " ms";
 
         ctxCajas.clearRect(0, 0, lienzoCajas.width, lienzoCajas.height);
-        dibujarCajas(ctxCajas, datos.detecciones);
+        // El frame que he enviado NO va en espejo (sale del vídeo original), así que las cajas
+        // vienen en coordenadas normales y las volteo al dibujarlas si la vista va en espejo
+        dibujarCajas(ctxCajas, datos.detecciones, hayEspejo());
         // El servidor las devuelve ordenadas por confianza: la primera es la más probable
         procesarLetra(datos.detecciones[0]);
     } catch (error) {
@@ -170,6 +200,20 @@ function reiniciarRacha() {
     ultimaLetra = null;
     repeticiones = 0;
     sumaConfianza = 0;
+    pintarIndicador();
+}
+
+// Pinto la letra en grande y lleno la barra según los frames que llevo de esa letra
+function pintarIndicador() {
+    if (ultimaLetra === null) {
+        indicadorLetra.textContent = "–";
+    } else {
+        indicadorLetra.textContent = ultimaLetra;
+    }
+    // Math.min para que la barra no pase del 100 % si sigo haciendo la letra
+    const progreso = Math.min(repeticiones, FRAMES_PARA_ACEPTAR) / FRAMES_PARA_ACEPTAR;
+    barraRelleno.style.width = (progreso * 100) + "%";
+    barraRelleno.classList.toggle("completa", repeticiones >= FRAMES_PARA_ACEPTAR);
 }
 
 function procesarLetra(deteccion) {
@@ -192,15 +236,16 @@ function procesarLetra(deteccion) {
 
     // Uso === y no >= para añadirla UNA sola vez aunque siga haciendo la misma letra.
     // Para repetir una letra (por ejemplo "LL") hay que quitar la mano un momento.
-    if (repeticiones === FRAMES_NECESARIOS) {
-        anadirLetra(ultimaLetra, sumaConfianza / FRAMES_NECESARIOS);
+    if (repeticiones === FRAMES_PARA_ACEPTAR) {
+        anadirLetra(ultimaLetra, sumaConfianza / FRAMES_PARA_ACEPTAR);
     }
 
-    if (repeticiones >= FRAMES_NECESARIOS) {
+    if (repeticiones >= FRAMES_PARA_ACEPTAR) {
         letraActual.textContent = "«" + ultimaLetra + "» añadida. Para repetirla, retira la mano un momento.";
     } else {
-        letraActual.textContent = "Viendo «" + ultimaLetra + "»: " + repeticiones + "/" + FRAMES_NECESARIOS;
+        letraActual.textContent = "Mantén la «" + ultimaLetra + "»: " + repeticiones + "/" + FRAMES_PARA_ACEPTAR;
     }
+    pintarIndicador();
 }
 
 function anadirLetra(letra, confianza) {
@@ -231,6 +276,21 @@ botonCamara.addEventListener("click", () => {
         apagarCamara();
     } else {
         encenderCamara();
+    }
+});
+
+// Cambiar entre la cámara frontal y la trasera.
+// No se puede cambiar la cámara de un stream que ya está abierto: apago la actual
+// y la vuelvo a encender pidiendo la otra.
+botonCambiarCamara.addEventListener("click", async () => {
+    if (modoCamara === "user") {
+        modoCamara = "environment";
+    } else {
+        modoCamara = "user";
+    }
+    if (camara) {
+        apagarCamara();
+        await encenderCamara();
     }
 });
 
