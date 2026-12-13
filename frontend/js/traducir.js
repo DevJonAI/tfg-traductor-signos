@@ -272,12 +272,114 @@ botonGuardar.addEventListener("click", async () => {
 });
 
 // ======================================================================
+// ---------- Pestaña "Subir imagen" ----------
+// ======================================================================
+
+const TIPOS_PERMITIDOS = ["image/jpeg", "image/png", "image/webp"];
+const TAMANO_MAXIMO = 5 * 1024 * 1024;
+
+const entradaImagen = document.getElementById("entrada-imagen");
+const lienzoImagen = document.getElementById("lienzo-imagen");
+const ctxImagen = lienzoImagen.getContext("2d");
+const resultadoImagen = document.getElementById("resultado-imagen");
+const botonGuardarImagen = document.getElementById("boton-guardar-imagen");
+const mensajeImagen = document.getElementById("mensaje-imagen");
+
+// La mejor detección de la última foto (es lo que guardo)
+let deteccionImagen = null;
+
+entradaImagen.addEventListener("change", async () => {
+    const archivo = entradaImagen.files[0];
+    deteccionImagen = null;
+    botonGuardarImagen.disabled = true;
+    resultadoImagen.textContent = "";
+    mostrarMensaje(mensajeImagen, "", "");
+    if (!archivo) {
+        return;
+    }
+
+    // Compruebo lo mismo que el servidor, así aviso antes de enviar nada
+    if (!TIPOS_PERMITIDOS.includes(archivo.type)) {
+        mostrarMensaje(mensajeImagen, "Formato no permitido: elige una imagen JPG, PNG o WEBP", "error");
+        lienzoImagen.hidden = true;
+        return;
+    }
+    if (archivo.size > TAMANO_MAXIMO) {
+        mostrarMensaje(mensajeImagen, "La imagen pesa más de 5 MB", "error");
+        lienzoImagen.hidden = true;
+        return;
+    }
+
+    try {
+        // Dibujo la foto en el canvas a su tamaño real (el CSS la encoge para que quepa)
+        const imagen = await createImageBitmap(archivo);
+        lienzoImagen.width = imagen.width;
+        lienzoImagen.height = imagen.height;
+        ctxImagen.drawImage(imagen, 0, 0);
+        lienzoImagen.hidden = false;
+
+        resultadoImagen.textContent = "Analizando la imagen…";
+        const formulario = new FormData();
+        formulario.append("imagen", archivo);
+        const datos = await llamarApi("/detectar", "POST", formulario);
+
+        dibujarCajas(ctxImagen, datos.detecciones);
+
+        if (datos.detecciones.length === 0) {
+            resultadoImagen.textContent = "No he encontrado ninguna letra en la imagen (" + datos.tiempo_ms + " ms).";
+            return;
+        }
+        deteccionImagen = datos.detecciones[0];
+        resultadoImagen.textContent = "Letra detectada: «" + deteccionImagen.letra + "» con un " +
+            porcentaje(deteccionImagen.confianza) + " de confianza (" + datos.tiempo_ms + " ms).";
+        botonGuardarImagen.disabled = false;
+    } catch (error) {
+        resultadoImagen.textContent = "";
+        mostrarMensaje(mensajeImagen, error.message, "error");
+    }
+});
+
+botonGuardarImagen.addEventListener("click", async () => {
+    try {
+        await llamarApi("/traducciones", "POST", {
+            texto: deteccionImagen.letra,
+            origen: "imagen",
+            confianza_media: deteccionImagen.confianza,
+        });
+        mostrarMensaje(mensajeImagen, "Traducción guardada. La tienes en Historial.", "exito");
+        botonGuardarImagen.disabled = true;
+    } catch (error) {
+        mostrarMensaje(mensajeImagen, error.message, "error");
+    }
+});
+
+// ---------- Pestañas ----------
+const pestanaWebcam = document.getElementById("pestana-webcam");
+const pestanaImagen = document.getElementById("pestana-imagen");
+
+function elegirPestana(esWebcam) {
+    pestanaWebcam.setAttribute("aria-selected", esWebcam);
+    pestanaImagen.setAttribute("aria-selected", !esWebcam);
+    document.getElementById("panel-webcam").hidden = !esWebcam;
+    document.getElementById("panel-imagen").hidden = esWebcam;
+    // Si me voy a la pestaña de imagen, apago la cámara para no seguir enviando frames
+    if (!esWebcam && camara) {
+        apagarCamara();
+    }
+}
+
+pestanaWebcam.addEventListener("click", () => elegirPestana(true));
+pestanaImagen.addEventListener("click", () => elegirPestana(false));
+
+// ======================================================================
 // ---------- Al cargar la página ----------
 // ======================================================================
 
 // Los botones de guardar solo se ven con sesión; si no, enseño un enlace a Cuenta
 const conSesion = haySesion();
 botonGuardar.hidden = !conSesion;
+botonGuardarImagen.hidden = !conSesion;
 document.getElementById("aviso-sesion-webcam").hidden = conSesion;
+document.getElementById("aviso-sesion-imagen").hidden = conSesion;
 
 pintarTexto();

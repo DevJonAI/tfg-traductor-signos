@@ -22,6 +22,11 @@
     <main class="contenedor">
         <h1>Traducir</h1>
 
+        <div class="pestanas" role="tablist">
+            <button type="button" role="tab" id="pestana-webcam" aria-selected="true" aria-controls="panel-webcam">Webcam</button>
+            <button type="button" role="tab" id="pestana-imagen" aria-selected="false" aria-controls="panel-imagen">Subir imagen</button>
+        </div>
+
         <!-- ===== Pestaña Webcam ===== -->
         <section id="panel-webcam" role="tabpanel" aria-labelledby="pestana-webcam">
             <div class="traductor">
@@ -55,6 +60,26 @@
             <p class="mensaje" id="mensaje-webcam" role="alert" hidden></p>
         </section>
 
+        <!-- ===== Pestaña Subir imagen ===== -->
+        <section id="panel-imagen" role="tabpanel" aria-labelledby="pestana-imagen" hidden>
+            <div class="tarjeta">
+                <div class="campo">
+                    <label for="entrada-imagen">Elige una foto (JPG, PNG o WEBP, máximo 5 MB)</label>
+                    <input type="file" id="entrada-imagen" accept="image/jpeg,image/png,image/webp">
+                </div>
+
+                <p class="mensaje" id="mensaje-imagen" role="alert" hidden></p>
+                <p class="letra-actual" id="resultado-imagen" aria-live="polite"></p>
+
+                <button type="button" id="boton-guardar-imagen" hidden disabled>Guardar traducción</button>
+                <p class="estado" id="aviso-sesion-imagen" hidden>
+                    <a href="cuenta.html">Inicia sesión</a> para guardar tus traducciones.
+                </p>
+
+                <!-- Aquí dibujo la foto con las cajas encima -->
+                <canvas id="lienzo-imagen" hidden></canvas>
+            </div>
+        </section>
     </main>
 
     <footer class="contenedor pie">
