@@ -25,6 +25,29 @@ TIPOS_PERMITIDOS = ["image/jpeg", "image/png", "image/webp"]
 TAMANO_MAXIMO = 5 * 1024 * 1024
 
 
+# ---------- Modelos de datos que llegan en el body (JSON) ----------
+# Pydantic comprueba solo que vengan todos los campos y con el tipo correcto.
+# Si falta algo, FastAPI devuelve un error 422 automáticamente.
+
+class DatosRegistro(BaseModel):
+    nombre: str
+    email: str
+    password: str
+
+
+# ---------- Funciones de ayuda para contraseñas y tokens ----------
+
+def hashear_password(password, salt=None):
+    # Si no me pasan salt, genero uno aleatorio (pasa al registrarse).
+    # El salt hace que dos usuarios con la misma contraseña tengan hashes distintos.
+    if salt is None:
+        salt = secrets.token_hex(16)
+    # pbkdf2 aplica SHA-256 100.000 veces: así es muy lento probar contraseñas a lo bruto
+    hash_bytes = hashlib.pbkdf2_hmac("sha256", password.encode(), salt.encode(), 100_000)
+    # Guardo el salt y el hash juntos separados por "$" para poder comprobarlo en el login
+    return salt + "$" + hash_bytes.hex()
+
+
 # ---------- Rutas públicas ----------
 
 @app.get("/api/salud")
@@ -56,6 +79,36 @@ def detectar(imagen: UploadFile = File(...)):
         return detector.detectar(contenido)
     except ValueError as error:
         raise HTTPException(status_code=400, detail=str(error))
+
+
+@app.post("/api/registro", status_code=201)
+def registro(datos: DatosRegistro):
+    nombre = datos.nombre.strip()
+    email = datos.email.strip().lower()
+
+    # Validaciones sencillas hechas a mano
+    if nombre == "":
+        raise HTTPException(status_code=400, detail="El nombre es obligatorio")
+    if "@" not in email or "." not in email:
+        raise HTTPException(status_code=400, detail="El email no es válido")
+    if len(datos.password) < 6:
+        raise HTTPException(status_code=400, detail="La contraseña debe tener al menos 6 caracteres")
+
+    conexion = database.obtener_conexion()
+    existe = conexion.execute("SELECT id FROM usuarios WHERE email = ?", (email,)).fetchone()
+    if existe:
+        conexion.close()
+        raise HTTPException(status_code=400, detail="Ya existe un usuario con ese email")
+
+    cursor = conexion.execute(
+        "INSERT INTO usuarios (nombre, email, password_hash, fecha_alta) VALUES (?, ?, ?, ?)",
+        (nombre, email, hashear_password(datos.password), datetime.now().isoformat(timespec="seconds")),
+    )
+    conexion.commit()
+    nuevo_id = cursor.lastrowid
+    conexion.close()
+
+    return {"id": nuevo_id, "nombre": nombre, "email": email}
 
 
 # ---------- Frontend ----------
