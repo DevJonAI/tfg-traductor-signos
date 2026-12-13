@@ -11,8 +11,11 @@ from ultralytics import YOLO
 CARPETA = os.path.dirname(os.path.abspath(__file__))
 RUTA_MODELO = os.path.join(CARPETA, "modelo", "best.pt")
 
-# Por debajo de esta confianza no me fío de la detección y la descarto
-CONFIANZA_MINIMA = 0.5
+# Por debajo de esta confianza no me fío de la detección y la descarto.
+# Antes estaba en 0.5, pero con la webcam del móvil el modelo da confianzas más bajas que
+# con las fotos del dataset y casi no salía nada. Con 0.25 (el valor por defecto de YOLO)
+# salen más letras, y los errores sueltos los filtra la regla de los frames seguidos.
+CONFIANZA_MINIMA = 0.25
 
 # Cargo el modelo UNA sola vez, cuando se importa este archivo al arrancar el servidor.
 # Si lo cargara en cada petición, cada detección tardaría muchísimo más.
