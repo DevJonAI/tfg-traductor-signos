@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Historial · Traductor de signos</title>
+    <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+    <header class="menu">
+        <nav class="contenedor" aria-label="Menú principal">
+            <span class="menu-titulo">Traductor de signos</span>
+            <ul class="menu-enlaces">
+                <li><a href="index.html">Traducir</a></li>
+                <li><a href="historial.html">Historial</a></li>
+                <li><a href="cuenta.html">Cuenta</a></li>
+            </ul>
+            <span class="menu-usuario" id="menu-usuario"></span>
+        </nav>
+    </header>
+
+    <main class="contenedor">
+        <h1>Mi historial</h1>
+
+        <!-- Si no hay sesión -->
+        <div class="tarjeta" id="aviso-sin-sesion" hidden>
+            <p>Para ver tu historial tienes que iniciar sesión.</p>
+            <a class="boton" href="cuenta.html">Ir a Cuenta</a>
+        </div>
+
+        <p class="mensaje" id="mensaje" role="alert" hidden></p>
+        <p id="estado" aria-live="polite"></p>
+
+        <!-- Aquí meto una tarjeta por cada traducción desde historial.js -->
+        <ul class="lista-historial" id="lista"></ul>
+    </main>
+
+    <footer class="contenedor pie">
+        El modelo reconoce el alfabeto dactilológico ASL (A-Z) con una sola mano. Es un proyecto académico y puede equivocarse.
+    </footer>
+
+    <script src="js/comun.js"></script>
+    <script src="js/historial.js"></script>
+</body>
+</html>
