@@ -1,0 +1,397 @@
+/* estilos.css
+   Una sola hoja de estilos para las 3 páginas.
+   La escribo "mobile-first": los estilos de base son para el móvil y con @media
+   voy añadiendo cambios cuando la pantalla es más ancha (tablet y escritorio). */
+
+/* ---------- Variables: así cambio un color en un solo sitio ---------- */
+:root {
+    --color-fondo: #f6f6f3;
+    --color-tarjeta: #ffffff;
+    --color-texto: #1b1b1b;
+    --color-suave: #555555;      /* gris con contraste suficiente sobre blanco */
+    --color-borde: #cfcfcf;
+    --color-principal: #1d4f9c;  /* azul oscuro: el texto blanco encima se lee bien */
+    --color-principal-hover: #163d78;
+    --color-peligro: #a8231b;
+    --color-exito: #1e6b34;
+    --radio: 10px;
+}
+
+/* ---------- Base ---------- */
+* {
+    box-sizing: border-box;
+}
+
+/* Algunos elementos los escondo con el atributo hidden desde JS.
+   Pongo !important para que ninguna otra regla de display lo pueda anular. */
+[hidden] {
+    display: none !important;
+}
+
+body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    font-size: 18px;
+    line-height: 1.5;
+    color: var(--color-texto);
+    background: var(--color-fondo);
+}
+
+h1 {
+    font-size: 1.6rem;
+    margin: 0 0 1rem;
+}
+
+h2 {
+    font-size: 1.25rem;
+    margin: 0 0 0.75rem;
+}
+
+a {
+    color: var(--color-principal);
+}
+
+/* Contorno bien visible para quien navega con el teclado */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible {
+    outline: 3px solid #f0a500;
+    outline-offset: 2px;
+}
+
+.contenedor {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 1rem;
+}
+
+/* ---------- Menú de navegación ---------- */
+.menu {
+    background: var(--color-principal);
+    color: #ffffff;
+}
+
+.menu .contenedor {
+    display: flex;
+    flex-wrap: wrap;           /* en móvil, si no cabe, baja a otra línea */
+    align-items: center;
+    gap: 0.5rem 1rem;
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+}
+
+.menu-titulo {
+    font-weight: bold;
+    font-size: 1.1rem;
+    margin-right: auto;        /* empuja los enlaces a la derecha */
+}
+
+.menu-enlaces {
+    display: flex;
+    gap: 0.25rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.menu-enlaces a {
+    display: block;
+    padding: 0.5rem 0.75rem;
+    color: #ffffff;
+    text-decoration: none;
+    border-radius: var(--radio);
+}
+
+.menu-enlaces a:hover {
+    background: var(--color-principal-hover);
+}
+
+/* El enlace de la página en la que estoy (lo marca comun.js) */
+.menu-enlaces a.activo {
+    background: #ffffff;
+    color: var(--color-principal);
+    font-weight: bold;
+}
+
+.menu-usuario {
+    width: 100%;               /* en móvil, el nombre va en su propia línea */
+    font-size: 0.9rem;
+}
+
+/* ---------- Tarjetas (cajas blancas con borde) ---------- */
+.tarjeta {
+    background: var(--color-tarjeta);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio);
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+
+/* ---------- Botones ---------- */
+button,
+.boton {
+    display: inline-block;
+    min-height: 48px;          /* tamaño cómodo para pulsar con el dedo */
+    padding: 0.6rem 1.1rem;
+    font: inherit;
+    font-weight: bold;
+    color: #ffffff;
+    background: var(--color-principal);
+    border: 2px solid var(--color-principal);
+    border-radius: var(--radio);
+    cursor: pointer;
+    text-decoration: none;
+    text-align: center;
+}
+
+button:hover,
+.boton:hover {
+    background: var(--color-principal-hover);
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Botón secundario: blanco con borde azul */
+.boton-secundario {
+    color: var(--color-principal);
+    background: #ffffff;
+}
+
+.boton-secundario:hover {
+    background: #e9eef7;
+}
+
+.boton-peligro {
+    background: var(--color-peligro);
+    border-color: var(--color-peligro);
+}
+
+.boton-peligro:hover {
+    background: #861b15;
+}
+
+/* Botón que ocupa todo el ancho (el de activar la cámara) */
+.boton-ancho {
+    width: 100%;
+    margin-top: 0.5rem;
+}
+
+/* Rejilla de botones: 2 columnas en móvil, 4 en pantallas más grandes */
+.botonera {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
+
+/* ---------- Pestañas ---------- */
+.pestanas {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.pestanas button {
+    flex: 1;
+    color: var(--color-principal);
+    background: #ffffff;
+}
+
+/* La pestaña elegida la marco con aria-selected="true" desde el JS */
+.pestanas button[aria-selected="true"] {
+    color: #ffffff;
+    background: var(--color-principal);
+}
+
+/* ---------- Formularios ---------- */
+.campo {
+    margin-bottom: 1rem;
+}
+
+.campo label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 0.25rem;
+}
+
+.campo input {
+    width: 100%;
+    min-height: 48px;
+    padding: 0.5rem 0.75rem;
+    font: inherit;
+    border: 2px solid var(--color-borde);
+    border-radius: var(--radio);
+}
+
+.campo input:focus {
+    border-color: var(--color-principal);
+}
+
+/* ---------- Mensajes de error y éxito ---------- */
+.mensaje {
+    padding: 0.75rem 1rem;
+    border-radius: var(--radio);
+    margin: 0 0 1rem;
+}
+
+.mensaje.error {
+    background: #fbe9e7;
+    color: var(--color-peligro);
+    border: 1px solid var(--color-peligro);
+}
+
+.mensaje.exito {
+    background: #e6f4ea;
+    color: var(--color-exito);
+    border: 1px solid var(--color-exito);
+}
+
+/* ---------- Página Traducir ---------- */
+
+/* El vídeo y el canvas de las cajas van uno encima del otro */
+.camara {
+    position: relative;
+    background: #222222;
+    border-radius: var(--radio);
+    overflow: hidden;
+    min-height: 200px;
+}
+
+.camara video,
+.camara canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+/* El canvas de las cajas se coloca justo encima del vídeo */
+.camara canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+
+.camara-aviso {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    color: #ffffff;
+    text-align: center;
+}
+
+/* Canvas donde dibujo la imagen subida con sus cajas */
+#lienzo-imagen {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--radio);
+    margin-top: 1rem;
+}
+
+.estado {
+    color: var(--color-suave);
+    font-size: 0.95rem;
+    margin: 0.5rem 0 0;
+}
+
+/* El texto traducido, bien grande */
+.texto-traducido {
+    min-height: 3.5rem;
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    font-size: 2.25rem;
+    font-weight: bold;
+    letter-spacing: 0.1em;
+    word-break: break-all;
+    background: #f0f3f9;
+    border-radius: var(--radio);
+}
+
+.texto-traducido:empty::before {
+    content: "…";
+    color: var(--color-suave);
+}
+
+.letra-actual {
+    font-size: 1.1rem;
+    margin: 0.5rem 0 0;
+}
+
+/* ---------- Página Historial ---------- */
+.lista-historial {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.lista-historial .tarjeta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+}
+
+.historial-texto {
+    flex: 1 1 100%;            /* en móvil el texto ocupa toda la línea */
+    font-size: 1.5rem;
+    font-weight: bold;
+    word-break: break-all;
+}
+
+.historial-datos {
+    flex: 1;
+    color: var(--color-suave);
+    font-size: 0.95rem;
+}
+
+/* ---------- Pie con el aviso del modelo ---------- */
+.pie {
+    color: var(--color-suave);
+    font-size: 0.85rem;
+    text-align: center;
+    padding-bottom: 2rem;
+}
+
+/* ---------- Tablet (a partir de 600px) ---------- */
+@media (min-width: 600px) {
+    h1 {
+        font-size: 2rem;
+    }
+
+    .menu-usuario {
+        width: auto;           /* ya cabe en la misma línea que los enlaces */
+    }
+
+    .botonera {
+        grid-template-columns: repeat(4, 1fr);
+    }
+
+    .historial-texto {
+        flex: 1 1 auto;
+    }
+
+    .formulario-cuenta {
+        max-width: 480px;
+    }
+}
+
+/* ---------- Escritorio (a partir de 900px) ---------- */
+@media (min-width: 900px) {
+    /* La cámara a la izquierda y el texto con los botones a la derecha */
+    .traductor {
+        display: grid;
+        grid-template-columns: 3fr 2fr;
+        gap: 1rem;
+        align-items: start;
+    }
+
+    .botonera {
+        grid-template-columns: 1fr 1fr;
+    }
+}
