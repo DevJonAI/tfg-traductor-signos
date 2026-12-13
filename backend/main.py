@@ -40,6 +40,12 @@ class DatosLogin(BaseModel):
     password: str
 
 
+class DatosTraduccion(BaseModel):
+    texto: str
+    origen: Literal["webcam", "imagen"]  # solo acepto estos dos valores
+    confianza_media: float
+
+
 # ---------- Funciones de ayuda para contraseñas y tokens ----------
 
 def hashear_password(password, salt=None):
@@ -57,6 +63,22 @@ def comprobar_password(password, password_guardado):
     # Saco el salt que guardé, vuelvo a calcular el hash con él y comparo
     salt = password_guardado.split("$")[0]
     return secrets.compare_digest(hashear_password(password, salt), password_guardado)
+
+
+def usuario_actual(authorization: str = Header(None)):
+    # Esta función la uso con Depends() en las rutas privadas.
+    # Lee la cabecera "Authorization: Bearer <token>" y busca al usuario que tiene ese token.
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="Falta la cabecera Authorization: Bearer <token>")
+    token = authorization[len("Bearer "):]
+
+    conexion = database.obtener_conexion()
+    usuario = conexion.execute("SELECT id, nombre, email FROM usuarios WHERE token = ?", (token,)).fetchone()
+    conexion.close()
+
+    if usuario is None:
+        raise HTTPException(status_code=401, detail="Token no válido, vuelve a iniciar sesión")
+    return usuario
 
 
 # ---------- Rutas públicas ----------
@@ -142,6 +164,40 @@ def login(datos: DatosLogin):
     conexion.close()
 
     return {"token": token, "nombre": usuario["nombre"]}
+
+
+# ---------- Rutas privadas (necesitan token) ----------
+
+@app.post("/api/traducciones", status_code=201)
+def guardar_traduccion(datos: DatosTraduccion, usuario=Depends(usuario_actual)):
+    texto = datos.texto.strip()
+    if texto == "":
+        raise HTTPException(status_code=400, detail="El texto no puede estar vacío")
+    if datos.confianza_media < 0 or datos.confianza_media > 1:
+        raise HTTPException(status_code=400, detail="La confianza media debe estar entre 0 y 1")
+
+    # El número de letras lo calculo yo aquí (sin contar los espacios) para no fiarme del cliente
+    num_letras = len(texto.replace(" ", ""))
+    fecha = datetime.now().isoformat(timespec="seconds")
+
+    conexion = database.obtener_conexion()
+    cursor = conexion.execute(
+        "INSERT INTO traducciones (usuario_id, texto, origen, num_letras, confianza_media, fecha) "
+        "VALUES (?, ?, ?, ?, ?, ?)",
+        (usuario["id"], texto, datos.origen, num_letras, datos.confianza_media, fecha),
+    )
+    conexion.commit()
+    nuevo_id = cursor.lastrowid
+    conexion.close()
+
+    return {
+        "id": nuevo_id,
+        "texto": texto,
+        "origen": datos.origen,
+        "num_letras": num_letras,
+        "confianza_media": datos.confianza_media,
+        "fecha": fecha,
+    }
 
 
 # ---------- Frontend ----------
