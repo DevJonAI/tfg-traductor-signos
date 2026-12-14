@@ -1,0 +1,12 @@
+# Cosas que no quiero meter en la imagen de Docker (pesan o no hacen falta para ejecutar la app)
+.git
+.venv
+.pytest_cache
+__pycache__
+*.db
+.env
+notebooks
+docs
+tests
+runs
+datasets
