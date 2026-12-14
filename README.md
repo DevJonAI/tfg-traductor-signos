@@ -170,9 +170,32 @@ con `Ctrl + C` al terminar de probar.
 
 ## Resultados del modelo
 
-> **Pendiente de actualizar tras el reentrenamiento.** Aquí pondré las métricas del nuevo
-> modelo (mAP50, mAP50-95, precisión y recall en el conjunto de test) y el porcentaje de acierto
-> en mi set de prueba propio, comparado con el modelo anterior.
+El modelo actual es un **YOLOv8n** reentrenado con los dos datasets unidos (compvi + ASL), con
+26 clases de la A a la Z.
+
+**Métricas en el conjunto de validación (986 imágenes):**
+
+| Precisión | Recall | F1 | mAP50 | mAP50-95 |
+|:---:|:---:|:---:|:---:|:---:|
+| 0,822 | 0,881 | 0,851 | 0,920 | 0,811 |
+
+**Prueba real con 52 fotos de mi mano** (2 por letra: una con pared lisa y otra con el fondo de
+casa), comparando el primer modelo (solo dataset compvi) con el reentrenado:
+
+| | Primer modelo | Modelo reentrenado |
+|---|:---:|:---:|
+| **Acierto total** (52 fotos) | 26,9 % | **71,2 %** |
+| Pared lisa (26 fotos) | 34,6 % | 69,2 % |
+| Fondo de casa (26 fotos) | 19,2 % | 73,1 % |
+| Fotos sin ninguna detección | 20 | 1 |
+
+El primer modelo tenía un mAP50 alto en su propio dataset, pero con fotos nuevas acertaba muy
+poco porque no generalizaba a otras manos y fondos. Al unir un segundo dataset más variado, el
+acierto con mis fotos casi se triplica.
+
+![Resultados del modelo reentrenado con mis 52 fotos](docs/capturas/mis_fotos_despues.png)
+
+*En verde, las letras acertadas; en rojo, los fallos (letra real → letra detectada y confianza).*
 
 ## Créditos de los datasets
 

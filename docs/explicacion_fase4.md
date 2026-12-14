@@ -76,6 +76,23 @@ en disco, casi todo PyTorch).
 Docker avisa de que es mejor escribir el `CMD` en formato JSON (`["uvicorn", ...]`). Lo dejo en
 formato normal porque en formato JSON no se sustituye la variable `${PORT}`.
 
+## Cambio al modelo reentrenado
+
+Al final de la fase cambié `backend/modelo/best.pt` por el modelo reentrenado (YOLOv8n con los
+datasets compvi + ASL unidos). Para cambiar de modelo **solo hay que sustituir el archivo**: el
+código no depende de un modelo concreto.
+
+- `detector.py` saca las letras de `modelo.names`, que va dentro del propio `best.pt`. El primer
+  modelo tenía las clases desordenadas (0=A, 1=B, 2=K...) y el nuevo las tiene en orden
+  (0=A ... 25=Z), pero como siempre uso `modelo.names[numero]` funciona igual con los dos. Solo
+  he cambiado el comentario, que hablaba del orden del modelo antiguo.
+- Pasé los 6 tests con el modelo nuevo y pasaron todos sin tocar nada. El de `/api/clases` es
+  el que me avisaría si el modelo nuevo no tuviera las 26 letras.
+- Reconstruí la imagen de Docker (el `best.pt` se copia dentro al construirla, así que si no la
+  reconstruyo seguiría llevando el antiguo) y comprobé `/api/salud` y `/api/clases`.
+- Resultado: con mis 52 fotos el acierto pasa del **26,9 % al 71,2 %** (las métricas completas
+  están en el README, en "Resultados del modelo").
+
 ## 5 preguntas típicas de tribunal
 
 **1. ¿Por qué los tests no usan la base de datos real?**
