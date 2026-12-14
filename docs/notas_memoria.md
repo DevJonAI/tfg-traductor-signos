@@ -59,3 +59,13 @@
 - ANTES (modelo_final, YOLOv8n, solo dataset compvi): acierto 26,9% (14/52) · pared lisa 34,6% · fondo casa 19,2% · sin detección 20/52. Contraste: mAP50 en test del dataset 0,90 -> el modelo no generaliza a manos y fondos nuevos.
 - Requisitos provisionales añadidos: R06 Despliegue (R06F01 Dockerfile, R06F02 README/manual) · R07 Calidad (R07F01 tests automáticos).
 - Uso de IA: Claude Code como asistente de programación (los commits llevan Co-Authored-By). Mencionarlo en Tecnología/Metodología: el diseño, la revisión, las pruebas y las decisiones son mías.
+- Fase 4 hecha: 6 tests pytest (BD temporal vía RUTA_BD), Dockerfile 13 líneas con torch CPU (imagen ~600 MB comprimida / 2,7 GB en disco), README completo. Pendiente para el despliegue: la BD SQLite dentro del contenedor no persiste.
+
+## Modelo unido (YOLOv8n, dataset unido, 20 épocas)
+- Validación (986 imágenes, ds1+ds2): P 0,822 · R 0,881 · F1 0,851 · mAP50 0,920 · mAP50-95 0,811. Reanudación de las épocas 19-20: 10,2 min (~4,5 min/época).
+- OJO: la validación no es comparable con la del primer modelo (conjunto distinto). La comparación justa es con el set propio de 52 fotos.
+- Letras peores: J (mAP50 0,42), I (0,58), N (0,64), E (0,83). La J es la I con movimiento -> en imagen fija se confunden.
+- best.pt en Drive: TFG_signos/runs/modelo_unido/weights/best.pt
+- RESULTADO CLAVE (set propio, 52 fotos): acierto 26,9% -> 71,2% · pared lisa 34,6 -> 69,2% · fondo casa 19,2 -> 73,1% · sin detección 20 -> 1. El fondo real ya no penaliza: el problema de generalización se resolvió con datos más variados, no con un modelo más grande.
+- Fallos que quedan: letras parecidas (A/N/T de puño cerrado; I/J/R; X/Z).
+- Figuras en docs/capturas: mis_fotos_antes.png, mis_fotos_despues.png, comparativa_antes_despues.csv, unido_*.png, final_*.png, grid_*.
