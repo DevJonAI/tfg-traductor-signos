@@ -45,3 +45,13 @@
 - Con el recuadro ya detecta letras en la webcam, pero se equivoca mucho con mi mano (ej.: sale 'YLYC' haciendo otras letras).
 - Causa: las métricas de test son del mismo dataset (mismas manos, luz y fondos). El dataset parece salir del ASL Letters de David Lee (1728 imágenes originales, aumentadas a ~4950) -> poca variedad.
 - Plan: 1) unir con un dataset ASL más grande y variado de Roboflow, 2) probar YOLOv8s, 3) crear un set de prueba propio (3 fotos por letra con mi mano) y medir el acierto antes/después.
+
+## Problema de generalización (13/12)
+- Con el recuadro ya detecta letras en la webcam, pero se equivoca mucho con mi mano (ej.: sale 'YLYC' haciendo otras letras).
+- Causa: las métricas de test son del mismo dataset (mismas manos, luz y fondos). El dataset parece salir del ASL Letters de David Lee (1728 imágenes originales, aumentadas a ~4950) -> poca variedad.
+- Plan: 1) unir con un dataset ASL más grande y variado de Roboflow, 2) probar YOLOv8s, 3) crear un set de prueba propio (3 fotos por letra con mi mano) y medir el acierto antes/después.
+
+## Fechas oficiales
+- Propuesta: 17/11/2026 (entregada) · 1ª entrega parcial: 28/03/2027 · Depósito final: 16/05/2027. Defensa: pendiente de fecha.
+- PREGUNTAR a la tutora si la propuesta cuenta como 1ª de las 2 entregas parciales que exige la guía.
+- Objetivo propio: terminar a finales de enero 2027 (planificación inicial ~65 h).

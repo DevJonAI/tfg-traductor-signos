@@ -6,3 +6,4 @@
 | 2026-12-13 | 1 | Colab: dependencias, dataset, revisión de clases y Grid Search | 1,5 |
 | 2026-12-13 | 2-3 | Revisión backend y frontend, prueba en PC y móvil por túnel, ajustes de usabilidad | 1 |
 | 2026-12-13 | 3 | Pruebas en móvil, recuadro guía, diagnóstico de generalización | 1 |
+| 2026-12-13 | 3 | Pruebas en móvil, recuadro guía, diagnóstico de generalización | 1 |
