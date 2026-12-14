@@ -55,3 +55,7 @@
 - Propuesta: 17/11/2026 (entregada) · 1ª entrega parcial: 28/03/2027 · Depósito final: 16/05/2027. Defensa: pendiente de fecha.
 - PREGUNTAR a la tutora si la propuesta cuenta como 1ª de las 2 entregas parciales que exige la guía.
 - Objetivo propio: terminar a finales de enero 2027 (planificación inicial ~65 h).
+- Set propio (52 fotos de mi mano; primero 26 con pared lisa A-Z, luego 26 con fondo de casa A-Z). Recorte cuadrado central a 640, conf 0,25.
+- ANTES (modelo_final, YOLOv8n, solo dataset compvi): acierto 26,9% (14/52) · pared lisa 34,6% · fondo casa 19,2% · sin detección 20/52. Contraste: mAP50 en test del dataset 0,90 -> el modelo no generaliza a manos y fondos nuevos.
+- Requisitos provisionales añadidos: R06 Despliegue (R06F01 Dockerfile, R06F02 README/manual) · R07 Calidad (R07F01 tests automáticos).
+- Uso de IA: Claude Code como asistente de programación (los commits llevan Co-Authored-By). Mencionarlo en Tecnología/Metodología: el diseño, la revisión, las pruebas y las decisiones son mías.
