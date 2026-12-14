@@ -21,9 +21,9 @@ CONFIANZA_MINIMA = 0.25
 # Si lo cargara en cada petición, cada detección tardaría muchísimo más.
 modelo = YOLO(RUTA_MODELO)
 
-# modelo.names es un diccionario {número de clase: letra}. Ojo: los números no van en orden
-# alfabético (0=A, 1=B, 2=K, 3=L...) porque al entrenar las carpetas se ordenaron como texto
-# ("0", "1", "10", "11"...). Por eso siempre saco la letra con modelo.names[numero].
+# modelo.names es un diccionario {número de clase: letra}. En el modelo reentrenado van en orden
+# (0=A, 1=B... 25=Z), pero en el primero no (0=A, 1=B, 2=K...). Por eso nunca doy por hecho el
+# orden y siempre saco la letra con modelo.names[numero]: así funciona con cualquier best.pt.
 # Para mostrarlas, guardo la lista de letras ordenada de la A a la Z.
 CLASES = sorted(modelo.names.values())
 
