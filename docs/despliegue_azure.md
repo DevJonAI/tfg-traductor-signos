@@ -105,9 +105,14 @@ Imagen JPEG de 640×576 (96 KB), 10 peticiones seguidas desde mi casa (Madrid) t
 | Tiempo total de la petición (red + subida + inferencia) | 1,65 s | 0,95 s | 2,34 s |
 | `GET /api/salud` (solo red, para comparar) | 0,14 s | 0,11 s | 0,18 s |
 
+**Medida real desde el móvil** (la propia app la muestra debajo de la cámara, captura `docs/capturas/movil_texto.png`):
+**Modelo 527,3 ms · Total (ida y vuelta) 659 ms** en un frame. El total es bastante menor que el de `curl`
+porque el navegador reutiliza la conexión HTTPS, mientras que cada `curl` abre una nueva (TLS desde cero).
+Con ~659 ms por frame salen ~1,5 frames por segundo y una letra (6 frames) tarda unos 4 s.
+
 El plan B1 tiene 1 núcleo y sin GPU, así que YOLOv8 tarda ~0,5-0,9 s por imagen. Como el frontend no manda
-un frame nuevo hasta que llega la respuesta del anterior, con la webcam en Azure salen **~1 frame por segundo**
-(en vez de los ~3 de `INTERVALO_MS = 300`), y aceptar una letra (`FRAMES_PARA_ACEPTAR = 6`) tarda unos 6-10 s.
+un frame nuevo hasta que llega la respuesta del anterior, con la webcam en Azure salen **~1,5 frames por segundo** (medido en el móvil)
+(en vez de los ~3 de `INTERVALO_MS = 300`), y aceptar una letra (`FRAMES_PARA_ACEPTAR = 6`) tarda unos 4 s.
 Es el precio de la opción barata: un plan con más CPU lo mejoraría, pero costaría bastante más y para
 el TFG no compensa. Si en la defensa quiero que vaya fluido, puedo usar el plan B (Docker en mi PC, ver abajo).
 

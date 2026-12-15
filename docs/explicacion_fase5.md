@@ -61,7 +61,7 @@ Y el despliegue en sí (lo que hace el script):
 - **Persistencia**: tras `restart` y tras `stop` + `start` el usuario y su historial siguen ahí.
 - **Arranque**: ≈ 3,5 min la primera vez, ≈ 1,7 min en frío después.
 - **`/api/detectar`**: inferencia media 734 ms en el servidor (456-1.915 ms); petición completa 1,65 s de media
-  desde Madrid. En la webcam eso da ~1 frame por segundo, así que una letra tarda unos 6-10 s en aceptarse.
+  desde Madrid con `curl`. Desde el móvil con la propia app: 527 ms de modelo y 659 ms en total, unos 1,5 frames por segundo, así que una letra tarda unos 4 s en aceptarse.
 - **Coste**: ≈ 13,1 $ (B1) + ≈ 5,1 $ (ACR) = **≈ 18 $/mes**. Con los 100 $ de crédito, unos 5 meses.
 
 ## 5 preguntas típicas de tribunal
