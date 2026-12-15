@@ -10,6 +10,10 @@ import sqlite3
 CARPETA = os.path.dirname(os.path.abspath(__file__))
 RUTA_BD = os.environ.get("RUTA_BD", os.path.join(CARPETA, "signos.db"))
 
+# En Azure la BD va en /home/data/signos.db y esa carpeta no existe la primera vez,
+# así que la creo yo (si ya existe, exist_ok hace que no dé error)
+os.makedirs(os.path.dirname(os.path.abspath(RUTA_BD)), exist_ok=True)
+
 
 def obtener_conexion():
     # Abro una conexión nueva cada vez que la necesito y la cierro al terminar.
