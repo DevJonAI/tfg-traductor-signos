@@ -33,7 +33,7 @@ real. Los usuarios registrados pueden guardar sus traducciones y consultarlas en
 | Base de datos | SQLite con el módulo `sqlite3` de Python (2 tablas: `usuarios` y `traducciones`) |
 | Frontend | HTML5, CSS3 y JavaScript vanilla (sin frameworks ni build) |
 | Tests | pytest + `TestClient` de FastAPI |
-| Despliegue | Docker |
+| Despliegue | Docker + Azure App Service (Linux B1) y Azure Container Registry |
 
 El backend también sirve el frontend como archivos estáticos, así que todo funciona con **un
 solo servidor**.
@@ -145,6 +145,19 @@ borrarlo. Para conservarla, se puede guardar en una carpeta del ordenador:
 ```powershell
 docker run --rm -p 8000:8000 -e RUTA_BD=/datos/signos.db -v ${PWD}\datos:/datos traductor-signos
 ```
+
+## Despliegue en Azure
+
+La app está publicada en **https://tfg-signos-2612.azurewebsites.net** (contenedor Docker en Azure
+App Service, con la BD SQLite en el disco persistente `/home`). Para desplegar o actualizar:
+
+```powershell
+az login
+.\scripts\desplegar_azure.ps1                  # la primera vez (crea todo)
+.\scripts\desplegar_azure.ps1 -SoloActualizar  # para subir una versión nueva
+```
+
+Pasos, pruebas, tiempos, coste (≈ 18 $/mes) y plan de contingencia en [docs/despliegue_azure.md](docs/despliegue_azure.md).
 
 ## Probar en el móvil con cloudflared
 
