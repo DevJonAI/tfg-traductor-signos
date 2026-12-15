@@ -10,3 +10,4 @@
 | 2026-12-15 | 5 | Elección de plataforma, alta en Azure for Students, despliegue y revisión | 1 |
 | 2026-12-15 | 5 | Pruebas en producción y capturas de interfaces (móvil, PC y tablet) | 0,5 |
 | 2026-12-15 | 6-7 | Revisión de diagramas, limpieza de notas y plantilla de la memoria con el capítulo 1 | 1 |
+| 2026-12-15 | 7 | Revisión de la memoria completa (capítulos 1 a 10) | X |
