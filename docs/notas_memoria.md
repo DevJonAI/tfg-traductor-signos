@@ -46,20 +46,19 @@
 - Causa: las métricas de test son del mismo dataset (mismas manos, luz y fondos). El dataset parece salir del ASL Letters de David Lee (1728 imágenes originales, aumentadas a ~4950) -> poca variedad.
 - Plan: 1) unir con un dataset ASL más grande y variado de Roboflow, 2) probar YOLOv8s, 3) crear un set de prueba propio (3 fotos por letra con mi mano) y medir el acierto antes/después.
 
-## Problema de generalización (13/12)
-- Con el recuadro ya detecta letras en la webcam, pero se equivoca mucho con mi mano (ej.: sale 'YLYC' haciendo otras letras).
-- Causa: las métricas de test son del mismo dataset (mismas manos, luz y fondos). El dataset parece salir del ASL Letters de David Lee (1728 imágenes originales, aumentadas a ~4950) -> poca variedad.
-- Plan: 1) unir con un dataset ASL más grande y variado de Roboflow, 2) probar YOLOv8s, 3) crear un set de prueba propio (3 fotos por letra con mi mano) y medir el acierto antes/después.
-
 ## Fechas oficiales
 - Propuesta: 17/11/2026 (entregada) · 1ª entrega parcial: 28/03/2027 · Depósito final: 16/05/2027. Defensa: pendiente de fecha.
 - PREGUNTAR a la tutora si la propuesta cuenta como 1ª de las 2 entregas parciales que exige la guía.
 - Objetivo propio: terminar a finales de enero 2027 (planificación inicial ~65 h).
+
+## Reentrenamiento y set de prueba propio (14/12)
+- Dataset adicional: 'ASL' en Roboflow Universe (american-sign-language-xgsyz/asl-ybz8z), 26 clases A-Z, ~7.060 imágenes, licencia CC BY 4.0 -> citar en bibliografía.
+- Set de prueba propio: 52 fotos de mi mano en Drive TFG_signos/mis_fotos.
 - Set propio (52 fotos de mi mano; primero 26 con pared lisa A-Z, luego 26 con fondo de casa A-Z). Recorte cuadrado central a 640, conf 0,25.
 - ANTES (modelo_final, YOLOv8n, solo dataset compvi): acierto 26,9% (14/52) · pared lisa 34,6% · fondo casa 19,2% · sin detección 20/52. Contraste: mAP50 en test del dataset 0,90 -> el modelo no generaliza a manos y fondos nuevos.
-- Requisitos provisionales añadidos: R06 Despliegue (R06F01 Dockerfile, R06F02 README/manual) · R07 Calidad (R07F01 tests automáticos).
-- Uso de IA: Claude Code como asistente de programación (los commits llevan Co-Authored-By). Mencionarlo en Tecnología/Metodología: el diseño, la revisión, las pruebas y las decisiones son mías.
-- Fase 4 hecha: 6 tests pytest (BD temporal vía RUTA_BD), Dockerfile 13 líneas con torch CPU (imagen ~600 MB comprimida / 2,7 GB en disco), README completo. Pendiente para el despliegue: la BD SQLite dentro del contenedor no persiste.
+- Dataset unido (ds1 compvi + ds2 ASL, clases reordenadas a A-Z; los polígonos se pasan a cajas): train 22.473 (4.593 + 17.880) · valid 986 (285 + 701) · test 74 (72 + 2).
+- Reentreno YOLOv8n (no 's'): ~10 min/época con 's' no cabe en Colab gratis y el servidor va en CPU -> priorizo velocidad. 20 épocas, lr0 0,01, batch 16, SGD, patience 8 -> runs/modelo_unido.
+- Incidencia: Colab gratis se desconectó por inactividad en la época 19/20 (completadas 18; mAP50 val 0,888 en la 18). Se reanudó desde last.pt en Drive con resume=True, rehaciendo antes el dataset unido. Plan de contingencia: guardar siempre los runs en Drive.
 
 ## Modelo unido (YOLOv8n, dataset unido, 20 épocas)
 - Validación (986 imágenes, ds1+ds2): P 0,822 · R 0,881 · F1 0,851 · mAP50 0,920 · mAP50-95 0,811. Reanudación de las épocas 19-20: 10,2 min (~4,5 min/época).
@@ -70,11 +69,18 @@
 - Fallos que quedan: letras parecidas (A/N/T de puño cerrado; I/J/R; X/Z).
 - Figuras en docs/capturas: mis_fotos_antes.png, mis_fotos_despues.png, comparativa_antes_despues.csv, unido_*.png, final_*.png, grid_*.
 
+## Calidad, uso de IA y requisitos
+- Requisitos provisionales añadidos: R06 Despliegue (R06F01 Dockerfile, R06F02 README/manual) · R07 Calidad (R07F01 tests automáticos).
+- Uso de IA: Claude Code como asistente de programación (los commits llevan Co-Authored-By). Mencionarlo en Tecnología/Metodología: el diseño, la revisión, las pruebas y las decisiones son mías.
+- Fase 4 hecha: 6 tests pytest (BD temporal vía RUTA_BD), Dockerfile 13 líneas con torch CPU (imagen ~600 MB comprimida / 2,7 GB en disco), README completo. Pendiente para el despliegue: la BD SQLite dentro del contenedor no persiste.
+- Requisito provisional añadido: R08 Documentación (R08F01 diagramas y diseño). Diagramas en docs/diagramas (Mermaid + PNG). Borrador RFTP en docs/rftp_borrador.md, a revisar por mí.
+
 ## Despliegue (Fase 5, 15/12)
 - Descartados: Hugging Face Spaces (desde 2026 los Spaces Docker exigen plan de pago), Render gratis (512 MB y 0,1 CPU, poco para torch), Cloud Run (pide cuenta de facturación y no tiene disco persistente).
 - Elegido: Azure for Students (sin tarjeta, 100 $ de crédito). App Service B1 + Azure Container Registry, unos 15-20 $/mes cubiertos por el crédito. /home de App Service persistente -> la BD SQLite no se pierde.
-- Incidencia: la suscripción Azure for Students solo permite 5 regiones (polandcentral, belgiumcentral, germanywestcentral, switzerlandnorth, italynorth); ninguna de las previstas (spaincentral, westeurope...). Elegida germanywestcentral (madura y misma tarifa). App Service B1 ~0,018 $/h (~13 $/mes).
-- Incidencia: la suscripción de estudiante solo permite 5 regiones (polandcentral, belgiumcentral, germanywestcentral, switzerlandnorth, italynorth). Además, cuota 0 de B1 en germanywestcentral -> grupo y ACR en Alemania, plan B1 y web app en Italia (italynorth).
+- Incidencia: la suscripción de estudiante solo permite 5 regiones (polandcentral, belgiumcentral, germanywestcentral, switzerlandnorth, italynorth); ninguna de las previstas (spaincentral, westeurope...). Además, cuota 0 de B1 en germanywestcentral -> grupo y ACR en Alemania, plan B1 y web app en Italia (italynorth). App Service B1 ~0,018 $/h (~13 $/mes).
 - az acr build no permitido -> se construye en local con Docker y se hace push (scripts/desplegar_azure.ps1).
 - URL: https://tfg-signos-2612.azurewebsites.net · Coste: ~18 $/mes (B1 13,1 $ + ACR Basic 5,1 $) -> ~5 meses con los 100 $. Budget de 25 $/mes con aviso al 80 %.
 - Persistencia comprobada: el usuario sigue existiendo tras reiniciar la web app.
+- Rendimiento en producción (Azure B1, CPU, sin GPU): modelo ~527 ms por imagen, ida y vuelta ~659 ms desde el móvil (medido en 1 frame). En Colab con GPU T4: 17,7 ms. Aun así la app va fluida (~1,5 frames/s, unos 4 s por letra). Trabajo futuro: exportar a ONNX o un plan con más CPU.
+- Capturas de interfaces en docs/capturas: movil_*.png (Y 62%, O 85%, palabra 'YO', historial, cuenta), pc_*.png y tablet_*.png (iPad emulado en Chrome DevTools).
