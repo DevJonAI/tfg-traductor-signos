@@ -8,3 +8,4 @@
 | 2026-12-13 | 3 | Pruebas en móvil, recuadro guía, diagnóstico de generalización | 1 |
 | 2026-12-13 | 3 | Pruebas en móvil, recuadro guía, diagnóstico de generalización | 1 |
 | 2026-12-14 | 1-4 | Fotos de prueba propias, medición 'antes', unión de datasets, reentrenamiento y revisión de la Fase 4 | 2 |
+| 2026-12-15 | 5 | Elección de plataforma, alta en Azure for Students, despliegue y revisión | 1 |

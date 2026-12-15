@@ -69,3 +69,12 @@
 - RESULTADO CLAVE (set propio, 52 fotos): acierto 26,9% -> 71,2% · pared lisa 34,6 -> 69,2% · fondo casa 19,2 -> 73,1% · sin detección 20 -> 1. El fondo real ya no penaliza: el problema de generalización se resolvió con datos más variados, no con un modelo más grande.
 - Fallos que quedan: letras parecidas (A/N/T de puño cerrado; I/J/R; X/Z).
 - Figuras en docs/capturas: mis_fotos_antes.png, mis_fotos_despues.png, comparativa_antes_despues.csv, unido_*.png, final_*.png, grid_*.
+
+## Despliegue (Fase 5, 15/12)
+- Descartados: Hugging Face Spaces (desde 2026 los Spaces Docker exigen plan de pago), Render gratis (512 MB y 0,1 CPU, poco para torch), Cloud Run (pide cuenta de facturación y no tiene disco persistente).
+- Elegido: Azure for Students (sin tarjeta, 100 $ de crédito). App Service B1 + Azure Container Registry, unos 15-20 $/mes cubiertos por el crédito. /home de App Service persistente -> la BD SQLite no se pierde.
+- Incidencia: la suscripción Azure for Students solo permite 5 regiones (polandcentral, belgiumcentral, germanywestcentral, switzerlandnorth, italynorth); ninguna de las previstas (spaincentral, westeurope...). Elegida germanywestcentral (madura y misma tarifa). App Service B1 ~0,018 $/h (~13 $/mes).
+- Incidencia: la suscripción de estudiante solo permite 5 regiones (polandcentral, belgiumcentral, germanywestcentral, switzerlandnorth, italynorth). Además, cuota 0 de B1 en germanywestcentral -> grupo y ACR en Alemania, plan B1 y web app en Italia (italynorth).
+- az acr build no permitido -> se construye en local con Docker y se hace push (scripts/desplegar_azure.ps1).
+- URL: https://tfg-signos-2612.azurewebsites.net · Coste: ~18 $/mes (B1 13,1 $ + ACR Basic 5,1 $) -> ~5 meses con los 100 $. Budget de 25 $/mes con aviso al 80 %.
+- Persistencia comprobada: el usuario sigue existiendo tras reiniciar la web app.
