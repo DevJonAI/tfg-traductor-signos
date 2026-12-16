@@ -13,3 +13,4 @@
 | 2026-12-15 | 7 | Revisión de la memoria completa (capítulos 1 a 10) | 2 |
 | 2026-12-16 | 7 | Corrección de la memoria en Word (desviaciones, diagrama de red, formato) | 2,5 |
 | 2026-10/11 | 0 | Propuesta (7 h) y formación previa en YOLO, FastAPI, Docker y Azure (8 h), estimadas a posteriori | 15 |
+| 2026-12-16 | 7 | Lectura completa de la memoria, maquetación y ajuste de imágenes en Word | X |

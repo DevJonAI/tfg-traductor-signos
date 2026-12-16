@@ -84,3 +84,5 @@
 - Persistencia comprobada: el usuario sigue existiendo tras reiniciar la web app.
 - Rendimiento en producción (Azure B1, CPU, sin GPU): modelo ~527 ms por imagen, ida y vuelta ~659 ms desde el móvil (medido en 1 frame). En Colab con GPU T4: 17,7 ms. Aun así la app va fluida (~1,5 frames/s, unos 4 s por letra). Trabajo futuro: exportar a ONNX o un plan con más CPU.
 - Capturas de interfaces en docs/capturas: movil_*.png (Y 62%, O 85%, palabra 'YO', historial, cuenta), pc_*.png y tablet_*.png (iPad emulado en Chrome DevTools).
+- PENDIENTE Azure: el crédito (100 $ a ~18 $/mes) dura hasta mediados de mayo. Tras la presentación: borrar el grupo (az group delete -n rg-tfg-signos) y redesplegar en mayo con scripts\desplegar_azure.ps1 antes de la defensa.
+- La memoria se edita ahora en Google Docs (Drive). Los índices de tablas e ilustraciones son texto fijo: revisarlos a mano al final.
