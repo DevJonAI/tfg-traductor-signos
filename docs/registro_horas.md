@@ -10,4 +10,6 @@
 | 2026-12-15 | 5 | Elección de plataforma, alta en Azure for Students, despliegue y revisión | 1 |
 | 2026-12-15 | 5 | Pruebas en producción y capturas de interfaces (móvil, PC y tablet) | 0,5 |
 | 2026-12-15 | 6-7 | Revisión de diagramas, limpieza de notas y plantilla de la memoria con el capítulo 1 | 1 |
-| 2026-12-15 | 7 | Revisión de la memoria completa (capítulos 1 a 10) | X |
+| 2026-12-15 | 7 | Revisión de la memoria completa (capítulos 1 a 10) | 2 |
+| 2026-12-16 | 7 | Corrección de la memoria en Word (desviaciones, diagrama de red, formato) | 2,5 |
+| 2026-10/11 | 0 | Propuesta (7 h) y formación previa en YOLO, FastAPI, Docker y Azure (8 h), estimadas a posteriori | 15 |
