@@ -1,0 +1,57 @@
+%%{init: {"flowchart": {"nodeSpacing": 30, "rankSpacing": 45}, "themeVariables": {"fontSize": "18px"}}}%%
+flowchart TB
+    subgraph CLI["Usuarios"]
+        direction LR
+        MOVIL["📱 Móvil / tablet<br/>navegador + cámara"]
+        PC["💻 PC<br/>navegador + webcam"]
+    end
+
+    INTERNET(("Internet<br/>HTTPS :443"))
+    MOVIL --> INTERNET
+    PC --> INTERNET
+
+    subgraph AZ["Microsoft Azure · Azure for Students · grupo rg-tfg-signos"]
+        direction LR
+        subgraph DE["Región germanywestcentral (Frankfurt)"]
+            direction TB
+            ACR[("Azure Container Registry Basic<br/>acrtfgsignos2612.azurecr.io<br/>imagen tfg-signos:latest")]
+            BUDGET["Presupuesto 25 $/mes<br/>aviso por email al 80 %"]
+        end
+        subgraph IT["Región italynorth (Milán)"]
+            direction TB
+            FE["Front-end de App Service<br/>certificado *.azurewebsites.net<br/>solo HTTPS (http → 301)"]
+            subgraph PLAN["Plan Linux B1 · plan-tfg-signos · 1 vCPU · 1,75 GB"]
+                CONT["Web App tfg-signos-2612<br/>Contenedor Docker<br/>python:3.12-slim + torch CPU<br/>uvicorn backend.main:app :8000"]
+            end
+            HOME[("/home (persistente)<br/>/home/data/signos.db")]
+            FE -->|"HTTP :8000"| CONT
+            CONT -->|"RUTA_BD"| HOME
+        end
+        ACR -->|"pull de la imagen<br/>al arrancar"| CONT
+    end
+
+    INTERNET -->|"https://tfg-signos-2612.azurewebsites.net"| FE
+
+    subgraph DEV["Mi PC (desarrollo, Windows)"]
+        direction TB
+        CODIGO["Código del proyecto<br/>+ best.pt"]
+        DOCKER["Docker Desktop<br/>docker build"]
+        SCRIPT["desplegar_azure.ps1<br/>az CLI"]
+        CODIGO --> DOCKER
+    end
+
+    GH[("GitHub<br/>DevJonAI/tfg-traductor-signos")]
+
+    subgraph GOO["Google (entrenamiento)"]
+        direction TB
+        RF[("Roboflow Universe<br/>datasets compvi + ASL")]
+        COLAB["Google Colab<br/>GPU Tesla T4"]
+        DRIVE[("Google Drive<br/>TFG_signos/runs/")]
+        RF -->|"descarga"| COLAB
+        COLAB <-->|"runs y best.pt"| DRIVE
+    end
+
+    DOCKER -->|"docker push"| ACR
+    SCRIPT -->|"az (crear / configurar)"| AZ
+    CODIGO -->|"git push"| GH
+    DRIVE -.->|"descargo best.pt"| CODIGO
