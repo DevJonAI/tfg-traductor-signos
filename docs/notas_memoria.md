@@ -86,3 +86,4 @@
 - Capturas de interfaces en docs/capturas: movil_*.png (Y 62%, O 85%, palabra 'YO', historial, cuenta), pc_*.png y tablet_*.png (iPad emulado en Chrome DevTools).
 - PENDIENTE Azure: el crédito (100 $ a ~18 $/mes) dura hasta mediados de mayo. Tras la presentación: borrar el grupo (az group delete -n rg-tfg-signos) y redesplegar en mayo con scripts\desplegar_azure.ps1 antes de la defensa.
 - La memoria se edita ahora en Google Docs (Drive). Los índices de tablas e ilustraciones son texto fijo: revisarlos a mano al final.
+- Correos tutora: 1º enviado el 16/12/2026 (dudas sobre entregas parciales y fecha de defensa). 2º a finales de enero/principios de febrero con web, repo y PDF de la memoria.
