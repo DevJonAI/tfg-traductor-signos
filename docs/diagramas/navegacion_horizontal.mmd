@@ -1,0 +1,41 @@
+%%{init: {"flowchart": {"nodeSpacing": 25, "rankSpacing": 40}, "themeVariables": {"fontSize": "17px"}}}%%
+flowchart LR
+    INICIO(("Entrar en<br/>la web /"))
+    INICIO --> T1
+
+    subgraph T["index.html · Traducir"]
+        direction TB
+        T1["Pestañas Webcam /<br/>Subir imagen"]
+        T2{"¿Hay sesión?"}
+        T3["Botón «Guardar<br/>traducción» visible"]
+        T4["Botón oculto + aviso<br/>«Inicia sesión para guardar»"]
+        T1 --> T2
+        T2 -->|"sí"| T3
+        T2 -->|"no"| T4
+    end
+
+    subgraph H["historial.html · Historial"]
+        direction TB
+        H2{"¿Hay sesión?"}
+        H3["Lista de traducciones<br/>con botón «Borrar»"]
+        H4["Aviso + botón «Ir a Cuenta»<br/>(no se llama a la API)"]
+        H2 -->|"sí"| H3
+        H2 -->|"no"| H4
+        H3 -->|"token caducado (401)"| H4
+    end
+
+    subgraph C["cuenta.html · Cuenta"]
+        direction TB
+        C2{"¿Hay sesión?"}
+        C3["«Hola, nombre» +<br/>botón «Cerrar sesión»"]
+        C4["Pestañas Iniciar sesión /<br/>Registro"]
+        C2 -->|"sí"| C3
+        C2 -->|"no"| C4
+        C3 -->|"cerrar sesión"| C4
+    end
+
+    T <-->|"menú"| H
+    H <-->|"menú"| C
+    T4 -->|"enlace «Inicia sesión»"| C
+    H4 -->|"«Ir a Cuenta»"| C
+    C4 -.->|"login o registro correcto"| T
